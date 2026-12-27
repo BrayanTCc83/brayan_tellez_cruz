@@ -1,7 +1,8 @@
+import Config from "../common/config/Config";
 import type { IAbout, ILangSupport, IProject } from "../interface/LangSupport";
 
 export const AboutMe = async ({ lang }: ILangSupport): Promise<IAbout> => {
-    return fetch(`${import.meta.env.API}/api/about/${lang}`)
+    return fetch(`${Config.HOST_URL}/api/about/${lang}`)
         .then( res => res.ok ? res.json() : {error: res.statusText} )
         .catch( _ => ({
             content: {
@@ -20,7 +21,7 @@ export const AboutMe = async ({ lang }: ILangSupport): Promise<IAbout> => {
 }
 
 export const MainProject = async ({ lang }: ILangSupport): Promise<IProject> => {
-    return fetch(`${import.meta.env.API}/api/mainproject/${lang}`)
+    return fetch(`${Config.HOST_URL}/api/mainproject/${lang}`)
         .then( res => res.ok ? res.json() : {error: res.statusText} )
         .catch( _ => ({
             description: [],
@@ -33,7 +34,7 @@ export const MainProject = async ({ lang }: ILangSupport): Promise<IProject> => 
 }
 
 export const MainProjectImages = async (): Promise<string[]> => {
-    return fetch(`${import.meta.env.API}/api/mainproject/images`)
+    return fetch(`${Config.HOST_URL}/api/mainproject/images`)
         .then( res => res.ok ? res.json() : {error: res.statusText} )
         .catch( _ => []);
 }

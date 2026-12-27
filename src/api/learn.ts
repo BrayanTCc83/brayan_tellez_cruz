@@ -1,14 +1,15 @@
 import type { ILearnConcept, ILearnAbstract, ILearnLesson } from "../interface/Learn";
 import type { ILangSupport } from "../interface/LangSupport";
+import Config from "../common/config/Config";
 
 export const GetAllLearn = async ({ lang }: ILangSupport ): Promise<ILearnAbstract[]> => {
-    return fetch(`${import.meta.env.API}/api/learn/${lang}`)
+    return fetch(`${Config.HOST_URL}/api/learn/${lang}`)
         .then( res => res.ok ? res.json() : {error: res.statusText} )
         .catch( _ => [] as ILearnAbstract[]);
 }
 
 export const GetLearn = async ({ lang, id }: ILangSupport & { id: string } ): Promise<ILearnConcept> => {
-    return fetch(`${import.meta.env.API}/api/learn/${lang}/${id}`)
+    return fetch(`${Config.HOST_URL}/api/learn/${lang}/${id}`)
         .then( res => res.ok ? res.json() : {error: res.statusText} )
         .catch( _ => ({
             description: '',
@@ -27,7 +28,7 @@ export const GetLearn = async ({ lang, id }: ILangSupport & { id: string } ): Pr
 }
 
 export const GetTheme = async ({ lang, id, lesson }: ILangSupport & { id: string, lesson: string } ): Promise<ILearnLesson> => {
-    return fetch(`${import.meta.env.API}/api/learn/${lang}/${id}/${lesson}`)
+    return fetch(`${Config.HOST_URL}/api/learn/${lang}/${id}/${lesson}`)
         .then( res => res.ok ? res.json() : {error: res.statusText} )
         .catch( _ => ({
             id: '',
