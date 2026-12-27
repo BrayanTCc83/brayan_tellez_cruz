@@ -11,7 +11,7 @@
   "date": "2025年6月8日",
   "realization": "2024年1月1日 到 2025年4月30日",
   "cover": "lua_1.webp",
-  "technologies": [ "html", "css", "js", "django" ],
+  "technologies": [ "html", "css", "js"  ],
   "website": "https://www.brayantellez.com/zh/projects",
   "isPublic": true,
   "code": null,

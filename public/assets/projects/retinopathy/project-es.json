@@ -11,7 +11,7 @@
     "date": "17-06-2025",
     "realization": "01-Nov-2025",
     "cover": "inicio_sesion.webp",
-    "technologies": [ "html", "css", "js", "react", "csharp" ],
+    "technologies": [ "html", "css", "js", "react" ],
     "website": null,
     "isPublic": false,
     "code": null,

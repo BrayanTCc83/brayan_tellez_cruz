@@ -11,7 +11,7 @@
     "date": "08-06-2025",
     "realization": "01-Ene-2024 al 30-Abr-2025",
     "cover": "lua_1.webp",
-    "technologies": [ "html", "css", "js", "django" ],
+    "technologies": [ "html", "css", "js"  ],
     "website": "https://www.brayantellez.com/es/projects",
     "isPublic": true,
     "code": null,
