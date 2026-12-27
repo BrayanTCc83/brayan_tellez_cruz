@@ -1,5 +1,5 @@
 import type { JSX } from "astro/jsx-runtime";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type InputEvent, type SubmitEventHandler } from "react";
 import { validators } from "../../functions/ChainValidator.ts"
 
 export interface InputProps {
@@ -28,7 +28,7 @@ interface Data {
 }
 
 interface ChangeDataHandler {
-    e: FormEvent<HTMLInputElement>
+    e: InputEvent<HTMLInputElement>
     id: string
 }
 
@@ -42,7 +42,7 @@ const Form = ({ inputs, title, refs, uri, method, redirect }: FormProps): JSX.El
         setLast(inputs.find( input => input.id === id)??null);
     }
 
-    const handleSubmit = (e: FormEvent) => {
+    const handleSubmit: SubmitEventHandler<HTMLFormElement> = (e) => {
         e.preventDefault();
 
         fetch(uri, {
