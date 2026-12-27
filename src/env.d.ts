@@ -10,6 +10,7 @@ declare global {
             HOST_URL: string;
             PUBLIC_KEY: string;
             API_URL: string;
+            STRAPI_READ_ONLY_TOKEN: string;
         }
     }
 };
