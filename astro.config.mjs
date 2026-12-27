@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 
-import vercel from '@astrojs/vercel/serverless';
+import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 import react from '@astrojs/react';
 
@@ -11,45 +11,45 @@ import { GetBlogsPaths } from './src/router/blogs';
 import { GetProjectsPaths } from './src/router/projects';
 
 export default defineConfig({
-  output: import.meta.env.DEV ? 'hybrid' : 'server',
-  site: import.meta.env.DEV ? 'http://localhost:3000' : 'https://www.brayantellez.com',
-  integrations: [
-    react({
-      experimentalReactChildren: true,
-      include: ['**/react/*']
+    output: 'server',
+    adapter: node({
+        mode: 'standalone',
     }),
-    sitemap({
-      changefreq: 'weekly',
-      i18n: {
-        defaultLocale: 'es',
-        locales: {
-          es: 'es-ES', // The `defaultLocale` value must present in `locales` keys
-          en: 'en-US',
-          zh: 'zh-CH',
+    site: import.meta.env.DEV ? 'http://localhost:3000' : 'https://www.brayantellez.com',
+    integrations: [
+        react({
+            experimentalReactChildren: true,
+            include: ['**/react/*']
+        }),
+        sitemap({
+            changefreq: 'weekly',
+            i18n: {
+                defaultLocale: 'es',
+                locales: {
+                    es: 'es-ES', // The `defaultLocale` value must present in `locales` keys
+                    en: 'en-US',
+                    zh: 'zh-CH',
+                },
+            },
+            customPages: [
+                `${baseUrl}/`,
+                `${baseUrl}/es`,
+                `${baseUrl}/en`,
+                `${baseUrl}/zh`,
+                ...GetLearnPaths(),
+                ...GetLearnLessonsPaths(),
+                ...GetBlogsPaths(),
+                ...GetProjectsPaths()
+            ]
+        })
+    ],
+    publicDir: "public",
+    server: {
+        fs: {
+            allow: ['../'],
         },
-      },
-      customPages: [
-        `${baseUrl}/`,
-        `${baseUrl}/es`,
-        `${baseUrl}/en`,
-        `${baseUrl}/zh`,
-        ...GetLearnPaths(),
-        ...GetLearnLessonsPaths(),
-        ...GetBlogsPaths(),
-        ...GetProjectsPaths()
-      ]
-    })
-  ],
-  adapter: vercel({
-    webAnalytics: {
-      enabled: true,
     },
-    maxDuration: 8,
-  }),
-  publicDir: "public",
-  server: {
-    fs: {
-      allow: ['../'],
+    redirects: {
+        "/inicio": "/es"
     },
-  }
 });
