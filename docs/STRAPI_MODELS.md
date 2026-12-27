@@ -1,14 +1,15 @@
 # STRAPI_MODELS — Personal website
 
-## 1. Scope and mandatory instructions for Junie
+## 1. Scope and mandatory instructions for the coding agent
 
-Este documento define el contrato objetivo de datos para la migración del sitio personal de Brayan Téllez Cruz a Astro + React con Strapi 5 como CMS externo. Complementa [PROJECT_ARCHITECTURE.md](./PROJECT_ARCHITECTURE.md.md); la arquitectura y las convenciones de código se mantienen en ese documento.
+Este documento define el contrato objetivo de datos para la migración del sitio personal de Brayan Téllez Cruz a Astro + React con Strapi 5 como CMS externo. Complementa [PROJECT_ARCHITECTURE.md](./PROJECT_ARCHITECTURE.md); la arquitectura y las convenciones de código se mantienen en ese documento, excepto cuando este contrato actualiza explícitamente las convenciones de nombres y ubicación de modelos.
 
 **Estado:** propuesta de modelos aprobada como base de implementación del frontend. Strapi todavía no existe; los UID, campos, cardinalidades y endpoints de este documento son el contrato previsto, no una API desplegada ni verificada.
 
 - Implementar únicamente la aplicación Astro. No instalar, crear ni modificar Strapi, sus esquemas, base de datos, plugins ni infraestructura.
-- Los contratos públicos compartidos pertenecen a `src/common/models`. Los modelos sensibles y contratos internos de Strapi pertenecen a `src/backend/features/[feature]/models`.
+- Los contratos públicos compartidos pertenecen directamente a `src/common/models/NameModel.ts`, sin subcarpetas por dominio. Los modelos sensibles y contratos internos de Strapi pertenecen a `src/backend/features/[feature]/models`.
 - Todas las interfaces, identificadores, rutas fijas, comentarios de código, logs y errores técnicos deben estar en inglés. Indentación de cuatro espacios, comillas dobles, punto y coma, TypeScript estricto.
+- Los nombres de archivos de código propios usan UpperCamelCase (PascalCase), según el ejemplo `NameModel.ts`; todos los archivos de modelos usan el sufijo `Model.ts`. Aplicar el mismo criterio a componentes, vistas, servicios, controladores, validadores, utilidades y estilos (por ejemplo, `ProjectView.astro`, `ProjectCard.tsx`, `ProjectService.ts`, `ProjectStyles.css`). Conservar el lower camelCase de atributos, funciones y variables, y los nombres de directorios existentes. Los archivos y segmentos cuyo nombre determina una ruta o es exigido por Astro, Node o sus herramientas (por ejemplo, `index.astro`, `[slug].astro`, `middleware.ts`, `astro.config.mjs`, `package.json`) mantienen su nombre obligatorio; las URLs públicas no cambian.
 - No inventar endpoints, campos adicionales o mecanismos de autenticación que no estén definidos aquí. Si falta una decisión, documentar el bloqueo.
 - Usar los modelos como contratos de destino; validar las respuestas reales en tiempo de ejecución. Una aserción TypeScript no valida JSON.
 - Mantener temporalmente los contenidos anteriores o fixtures tipados para desarrollar sin Strapi. Los mocks deben ser explícitos, separados de producción; nunca sustituir un error real por objetos vacíos o datos ficticios.
@@ -21,7 +22,7 @@ El campo de idioma será una relación personalizada con `Language`, no el campo
 
 | Entity | Translation | Invariant data |
 | --- | --- | --- |
-| Project | ProjectTranslation | slug, images, cover, clients, technologies, URLs, dates |
+| Project | ProjectTranslation | slug, images, cover, clients, technologies, URLs, dates, requireLegalAdvice |
 | Article | ArticleTranslation | slug, cover, visibility, featured |
 | Course | CourseTranslation | slug, cover, access, price, currency, technologies |
 | CourseModule | CourseModuleTranslation | slug, order, course |
@@ -44,68 +45,60 @@ Reglas de relación:
 
 ## 3. File structure
 
-Crear los archivos necesarios de forma incremental. Cada interfaz mostrada en las siguientes secciones debe residir en el archivo indicado, con imports explícitos mediante `import type` cuando corresponda. Los bloques contienen las definiciones de referencia; añadir imports en la implementación, no duplicar modelos.
+Crear los archivos necesarios de forma incremental. Cada interfaz mostrada en las siguientes secciones debe residir en el archivo indicado, con imports explícitos mediante `import type` cuando corresponda. Los bloques contienen las definiciones de referencia; añadir imports en la implementación, no duplicar modelos. Los encabezados que solo indican un nombre de archivo `*Model.ts` se refieren a archivos directamente en `src/common/models/`; los que indican una ruta completa conservan esa ubicación, especialmente los modelos privados del backend y los específicos del frontend. Los imports y sus rutas deben coincidir exactamente con la capitalización de los archivos.
 
 ```text
 src/common/models/
-├── strapi/
-│   ├── strapiModel.ts
-│   ├── strapiResponse.ts
-│   ├── strapiError.ts
-│   ├── strapiQuery.ts
-│   └── pagination.ts
-├── content/
-│   ├── language.ts
-│   ├── media.ts
-│   ├── seo.ts
-│   ├── richContent.ts
-│   └── translation.ts
-├── project/
-│   ├── project.ts
-│   ├── projectTranslation.ts
-│   ├── technology.ts
-│   └── client.ts
-├── article/
-│   ├── article.ts
-│   └── articleTranslation.ts
-├── course/
-│   ├── course.ts
-│   ├── courseTranslation.ts
-│   ├── courseModule.ts
-│   ├── lesson.ts
-│   ├── lessonTranslation.ts
-│   ├── tryYourself.ts
-│   ├── exercise.ts
-│   ├── exam.ts
-│   ├── question.ts
-│   └── courseIndex.ts
-├── review/
-│   ├── review.ts
-│   ├── reviewTranslation.ts
-│   ├── book.ts
-│   └── bookAuthor.ts
-├── comment/comment.ts
-├── user/
-│   ├── user.ts
-│   ├── subscriber.ts
-│   └── notificationPreferences.ts
-├── profile/
-│   ├── profile.ts
-│   ├── profileTranslation.ts
-│   ├── education.ts
-│   ├── experience.ts
-│   ├── skill.ts
-│   └── hobby.ts
-└── youtube/youtubeVideo.ts
+├── StrapiModel.ts
+├── StrapiResponseModel.ts
+├── StrapiErrorModel.ts
+├── StrapiQueryModel.ts
+├── PaginationModel.ts
+├── LanguageModel.ts
+├── MediaModel.ts
+├── SeoModel.ts
+├── RichContentModel.ts
+├── TranslationModel.ts
+├── ProjectModel.ts
+├── ProjectTranslationModel.ts
+├── TechnologyModel.ts
+├── ClientModel.ts
+├── ArticleModel.ts
+├── ArticleTranslationModel.ts
+├── CourseModel.ts
+├── CourseTranslationModel.ts
+├── CourseModuleModel.ts
+├── LessonModel.ts
+├── LessonTranslationModel.ts
+├── TryYourselfModel.ts
+├── ExerciseModel.ts
+├── ExamModel.ts
+├── QuestionModel.ts
+├── CourseIndexModel.ts
+├── ReviewModel.ts
+├── ReviewTranslationModel.ts
+├── BookModel.ts
+├── BookAuthorModel.ts
+├── CommentModel.ts
+├── UserModel.ts
+├── SubscriberModel.ts
+├── NotificationPreferencesModel.ts
+├── ProfileModel.ts
+├── ProfileTranslationModel.ts
+├── EducationModel.ts
+├── ExperienceModel.ts
+├── SkillModel.ts
+├── HobbyModel.ts
+└── YoutubeVideoModel.ts
 
 src/backend/features/
-├── comments/models/commentRecord.ts
-├── comments/models/commentRateLimit.ts
-├── users/models/userRecord.ts
-├── subscriptions/models/subscriberRecord.ts
-├── courses/models/enrollment.ts
-├── courses/models/assessment.ts
-└── youtube/models/youtubeVideoRecord.ts
+├── comments/models/CommentRecordModel.ts
+├── comments/models/CommentRateLimitModel.ts
+├── users/models/UserRecordModel.ts
+├── subscriptions/models/SubscriberRecordModel.ts
+├── courses/models/EnrollmentModel.ts
+├── courses/models/AssessmentModel.ts
+└── youtube/models/YoutubeVideoRecordModel.ts
 ```
 
 Los modelos compartidos de contenido de pago son contratos de tipo, no autorización para enviar datos al navegador. Las proyecciones de listado y detalle deben especificar explícitamente lo que se devuelve. No serializar un registro privado completo con `...record`.
@@ -116,7 +109,7 @@ Los modelos compartidos de contenido de pago son contratos de tipo, no autorizac
 
 Strapi 5 utiliza atributos aplanados dentro de `data` y `documentId` para identificar documentos. No crear un modelo v4 con `attributes`. Las relaciones, media, componentes y Dynamic Zones requieren populate explícito. Referencia: [REST API](https://docs.strapi.io/cms/api/rest), [Populate & Select](https://docs.strapi.io/cms/api/rest/populate-select).
 
-**strapi/strapiModel.ts**
+**StrapiModel.ts**
 
 ```typescript
 export interface StrapiModel {
@@ -134,7 +127,7 @@ export interface ComponentModel {
 
 `publishedAt` solo aplica a tipos con Draft & Publish. Los componentes no tienen `documentId` propio. Los tipos de plugins (Users & Permissions, Upload) no deben extender este modelo sin corroborar su respuesta.
 
-**strapi/pagination.ts**
+**PaginationModel.ts**
 
 ```typescript
 export interface PaginationParams {
@@ -148,7 +141,7 @@ export interface PaginationModel extends PaginationParams {
 }
 ```
 
-**strapi/strapiError.ts**
+**StrapiErrorModel.ts**
 
 ```typescript
 export interface StrapiErrorModel {
@@ -159,7 +152,7 @@ export interface StrapiErrorModel {
 }
 ```
 
-**strapi/strapiResponse.ts**
+**StrapiResponseModel.ts**
 
 ```typescript
 export interface StrapiResponse<T, M = Record<string, unknown>> {
@@ -182,7 +175,7 @@ export interface StrapiErrorResponse {
 
 `StrapiCollectionResponse` corresponde a consultas con paginación por página y conteo habilitado. Otras proyecciones o endpoints pueden devolver metadata diferente; comprobar el contrato de cada endpoint. `response.ok` se verifica antes de procesar `data`; si existe error estructurado, mapearlo a las clases HTTP definidas en el proyecto. Los errores de transporte o payload inválido no deben convertirse en una colección vacía.
 
-**strapi/strapiQuery.ts**
+**StrapiQueryModel.ts**
 
 ```typescript
 export type JsonValue =
@@ -212,7 +205,7 @@ El constructor común definido en el documento de arquitectura convierte `orderi
 
 ### 5.1. Language
 
-**content/language.ts**
+**LanguageModel.ts**
 
 ```typescript
 export interface LanguageModel extends StrapiModel {
@@ -238,7 +231,7 @@ Collection: `languages`. Initial records: Spanish / Español / es; English / Eng
 
 ### 5.2. Media
 
-**content/media.ts**
+**MediaModel.ts**
 
 ```typescript
 export interface MediaFormatModel {
@@ -270,7 +263,7 @@ Corresponde al plugin Upload. Resolver las URL relativas contra la base de Strap
 
 ### 5.3. SEO and translation base
 
-**content/seo.ts**
+**SeoModel.ts**
 
 ```typescript
 export interface SeoModel extends ComponentModel {
@@ -283,7 +276,7 @@ export interface SeoModel extends ComponentModel {
 
 Componente `shared.seo`: campos opcionales, keywords JSON array (default []), imagen media simple. Astro genera valores derivados cuando falta SEO específico; canonical y hreflang no se almacenan como URLs constantes.
 
-**content/translation.ts**
+**TranslationModel.ts**
 
 ```typescript
 export interface TranslationModel extends StrapiModel {
@@ -304,7 +297,7 @@ Cada entidad padre y su traducción conservan timestamps independientes. Para el
 
 Los proyectos, artículos, reseñas y lecciones reutilizan una Dynamic Zone con componentes conocidos. No usar HTML sin sanitizar. Migrar los antiguos `fragments`, `sections`, `content_under` y `extra` a bloques ordenados, conservando enlaces, estilos de texto, imágenes, vídeos, código y tablas.
 
-**content/richContent.ts**
+**RichContentModel.ts**
 
 ```typescript
 export interface ContentBlock extends ComponentModel {
@@ -413,7 +406,7 @@ All text content is localized by the owning translation. Arrays preserve editori
 
 ### 7.1. Technology and client
 
-**project/technology.ts, project/client.ts**
+**TechnologyModel.ts, ClientModel.ts**
 
 ```typescript
 export interface TechnologyModel extends StrapiModel {
@@ -435,7 +428,7 @@ Collection types: technologies, clients. name required short text; slug required
 
 ### 7.2. Project
 
-**project/project.ts**
+**ProjectModel.ts**
 
 ```typescript
 export interface ProjectModel extends StrapiModel {
@@ -448,6 +441,7 @@ export interface ProjectModel extends StrapiModel {
     projectUrl: string | null;
     realizationDate: string | null;
     isPublic: boolean;
+    requireLegalAdvice: boolean;
     isFeatured: boolean;
     isVisible: boolean;
     translations: ProjectTranslationModel[];
@@ -460,7 +454,7 @@ export interface LocalizedProjectModel extends
     subtitle: string | null;
     description: string;
     content: RichContent;
-    objectives: string[];
+    objectives: string;
     seo: SeoModel | null;
 }
 
@@ -468,11 +462,12 @@ export type ProjectSummaryModel = Pick<
     LocalizedProjectModel,
     "documentId" | "slug" | "title" | "subtitle" | "description" |
     "cover" | "technologies" | "realizationDate" | "language" |
-    "translationDocumentId" | "translationPublishedAt" | "isFeatured"
+    "translationDocumentId" | "translationPublishedAt" | "isFeatured" |
+    "requireLegalAdvice"
 >;
 ```
 
-**project/projectTranslation.ts**
+**ProjectTranslationModel.ts**
 
 ```typescript
 export interface ProjectTranslationModel extends TranslationModel {
@@ -480,7 +475,7 @@ export interface ProjectTranslationModel extends TranslationModel {
     subtitle: string | null;
     description: string;
     content: RichContent;
-    objectives: string[];
+    objectives: string;
     seo: SeoModel | null;
 }
 ```
@@ -493,6 +488,7 @@ export interface ProjectTranslationModel extends TranslationModel {
 | repositoryUrl, projectUrl | Nullable URL text |
 | realizationDate | Nullable date (YYYY-MM-DD) |
 | isPublic | Boolean default false; controls publishing project and repository links, not page visibility |
+| requireLegalAdvice | Required boolean; invariant across languages |
 | isFeatured, isVisible | Boolean default false |
 | translations | 1:N ProjectTranslation, inverse of ProjectTranslation.project |
 | ProjectTranslation.project | N:1 Project, required |
@@ -500,16 +496,16 @@ export interface ProjectTranslationModel extends TranslationModel {
 | title, description | Required text (short/long) |
 | subtitle | Nullable short text |
 | content | Dynamic Zone, required for publication |
-| objectives | JSON string array, default [] |
+| objectives | Localized long text (string), not a JSON array |
 | seo | Optional shared.seo |
 
-The inverse parent relation is required in Strapi; it is not included in the nested translation projection to avoid recursive serialization. Never return repositoryUrl or projectUrl publicly when isPublic is false: normalize both to null. Project comments appeared in the old UI; the current scope only allows comments on articles, courses and reviews.
+The inverse parent relation is required in Strapi; it is not included in the nested translation projection to avoid recursive serialization. Never return repositoryUrl or projectUrl publicly when isPublic is false: normalize both to null. The requireLegalAdvice flag is an invariant property of Project and is inherited by LocalizedProjectModel; include it in list and detail projections and validate it as a boolean. Do not infer its value from isPublic or isVisible, or invent legal workflows based on it. Objectives are localized plain text and must be validated as a string, not split into arrays. Project comments appeared in the old UI; the current scope only allows comments on articles, courses and reviews.
 
-Migration mapping: name → title; subname/subtitle → subtitle; description[] → description + content; code/urlgit → repositoryUrl; website/projectUrl/urlweb → projectUrl after verifying values; realization → realizationDate; images endpoint → media relation; objectives → objectives; clients → related Client. Inspect existing data before inferring dates or meaning of fields.
+Migration mapping: name → title; subname/subtitle → subtitle; description[] → description + content; code/urlgit → repositoryUrl; website/projectUrl/urlweb → projectUrl after verifying values; realization → realizationDate; images endpoint → media relation; legacy objectives[] → objectives (join the former items with newline separators, preserving their order and text); clients → related Client. Inspect existing data before inferring dates or meaning of fields.
 
 ## 8. Articles
 
-**article/article.ts, article/articleTranslation.ts**
+**ArticleModel.ts, ArticleTranslationModel.ts**
 
 ```typescript
 export interface ArticleModel extends StrapiModel {
@@ -556,7 +552,7 @@ Hierarchy: Course 1:N CourseModule 1:N Lesson. Each entity has independent trans
 
 ### 9.1. Course
 
-**course/course.ts, course/courseTranslation.ts**
+**CourseModel.ts, CourseTranslationModel.ts**
 
 ```typescript
 export type CourseAccess = "free" | "paid";
@@ -631,7 +627,7 @@ El cliente debe normalizar y validar el decimal si Strapi lo devuelve como texto
 
 ### 9.2. Modules and lessons
 
-**course/courseModule.ts**
+**CourseModuleModel.ts**
 
 ```typescript
 export interface CourseModuleModel extends StrapiModel {
@@ -649,7 +645,7 @@ export interface CourseModuleTranslationModel extends TranslationModel {
 
 CourseModule: required slug, integer order >= 1, course N:1 required, lessons 1:N, translations 1:N. CourseModuleTranslation: module N:1 required, language N:1 required, title required short text, description nullable long text.
 
-**course/lesson.ts, course/lessonTranslation.ts**
+**LessonModel.ts, LessonTranslationModel.ts**
 
 ```typescript
 export interface LessonModel extends StrapiModel {
@@ -675,7 +671,7 @@ Lesson: slug UID or validated short text required; order integer >= 1; isVisible
 
 ### 9.3. Course index
 
-**course/courseIndex.ts** — DTO computed by Astro; not a Strapi collection.
+**CourseIndexModel.ts** — DTO computed by Astro; not a Strapi collection.
 
 ```typescript
 export interface LessonIndexModel {
@@ -715,7 +711,7 @@ Migration: old learn ID → course slug; themes/flow → ordered modules and les
 
 ### 9.4. TryYourself
 
-**course/tryYourself.ts**
+**TryYourselfModel.ts**
 
 ```typescript
 export interface CodeFileModel {
@@ -740,7 +736,7 @@ Component `learning.try-yourself`: title required text; description optional tex
 
 ### 9.5. Exercises
 
-**course/exercise.ts**
+**ExerciseModel.ts**
 
 ```typescript
 export type ExerciseType = "theoretical" | "coding" | "practical";
@@ -761,7 +757,7 @@ Exercise: lessonTranslation N:1 required; title, description required text; type
 
 ### 9.6. Exams and questions
 
-**course/exam.ts, course/question.ts**
+**ExamModel.ts, QuestionModel.ts**
 
 ```typescript
 export type QuestionType =
@@ -801,7 +797,7 @@ Multiple/single-choice require at least two options; true-false exactly two; ope
 
 ### 9.7. Private assessment records
 
-**src/backend/features/courses/models/assessment.ts**
+**src/backend/features/courses/models/AssessmentModel.ts**
 
 ```typescript
 export interface PrivateQuestionRecord extends QuestionModel {
@@ -820,7 +816,7 @@ These fields are proposed private CMS fields (JSON/text). The future Strapi API 
 
 ### 9.8. Paid course access
 
-**src/backend/features/courses/models/enrollment.ts**
+**src/backend/features/courses/models/EnrollmentModel.ts**
 
 ```typescript
 export type EnrollmentStatus = "active" | "expired" | "revoked";
@@ -842,7 +838,7 @@ Payment provider, purchase flow, refunds and financial transaction models remain
 
 ## 10. Book reviews
 
-**review/bookAuthor.ts, review/book.ts**
+**BookAuthorModel.ts, BookModel.ts**
 
 ```typescript
 export interface BookAuthorModel extends StrapiModel {
@@ -869,7 +865,7 @@ export interface BookModel extends StrapiModel {
 
 BookAuthor: name required, slug unique required UID, photo optional media, website nullable URL text. Book: title required short text, originalTitle nullable, slug required unique UID, authors N:M (at least one where known), cover optional single media, isbn nullable unique per known edition (validate and normalize), publisher nullable text, publicationYear nullable integer, pages nullable positive integer, language N:1 required (edition language), genres JSON string[] default [].
 
-**review/review.ts, review/reviewTranslation.ts**
+**ReviewModel.ts, ReviewTranslationModel.ts**
 
 ```typescript
 export interface ReviewModel extends StrapiModel {
@@ -914,7 +910,7 @@ Review: slug unique required UID; book required N:1 Book; rating nullable intege
 
 Only Article, Course and Review allow user comments; projects are excluded from this version. One shared collection, not separate collections per content type.
 
-**comment/comment.ts** — public DTO and input.
+**CommentModel.ts** — public DTO and input.
 
 ```typescript
 export type CommentStatus =
@@ -954,7 +950,7 @@ export interface CreateCommentResult {
 
 Use route params for target type/documentId and language. The backend derives author, status and identity. Never accept a user ID, moderation status, email or IP provided by the browser as proof of identity. Public responses contain approved comments only; the creator receives a minimal acknowledgement of pending moderation.
 
-**src/backend/features/comments/models/commentRecord.ts**
+**src/backend/features/comments/models/CommentRecordModel.ts**
 
 ```typescript
 export interface CommentRecord extends StrapiModel {
@@ -984,7 +980,7 @@ Reply depth and content length should be constrained (initial proposal: 1–2000
 
 ### 11.1. Rate limiting
 
-**src/backend/features/comments/models/commentRateLimit.ts**
+**src/backend/features/comments/models/CommentRateLimitModel.ts**
 
 ```typescript
 export interface CommentRateLimitModel {
@@ -1001,7 +997,7 @@ Backend-only limiter, not a public Strapi content type. Use a persistent atomic 
 
 Keep authentication and notification consent separate. Registration needs only an email; no mandatory public username or password in the Astro UI. A subscriber need not create an authenticated account.
 
-**user/user.ts**
+**UserModel.ts**
 
 ```typescript
 export interface UserModel {
@@ -1012,7 +1008,7 @@ export interface UserModel {
 }
 ```
 
-**src/backend/features/users/models/userRecord.ts**
+**src/backend/features/users/models/UserRecordModel.ts**
 
 ```typescript
 export interface UserRecord extends UserModel {
@@ -1026,7 +1022,7 @@ Uses Strapi Users & Permissions plugin identity rather than creating a duplicate
 
 Passwordless login is a future custom contract: email verification via single-use, expiring magic link or code; no authentication token until verification; rate limits and non-enumerating responses. Sessions server-verified, cookie HttpOnly/Secure/SameSite as appropriate, CSRF protection for mutations. Since this backend does not exist, Junie must not simulate a successful authentication in production. Implement the public UI and explicit integration boundary only until the endpoints are defined and verified.
 
-**user/notificationPreferences.ts**
+**NotificationPreferencesModel.ts**
 
 ```typescript
 export interface NotificationPreferencesModel extends ComponentModel {
@@ -1039,7 +1035,7 @@ export interface NotificationPreferencesModel extends ComponentModel {
 }
 ```
 
-**user/subscriber.ts**
+**SubscriberModel.ts**
 
 ```typescript
 export type SubscriptionStatus =
@@ -1061,7 +1057,7 @@ export interface SubscriptionResult {
 }
 ```
 
-**src/backend/features/subscriptions/models/subscriberRecord.ts**
+**src/backend/features/subscriptions/models/SubscriberRecordModel.ts**
 
 ```typescript
 export interface SubscriberModel extends StrapiModel {
@@ -1081,7 +1077,7 @@ Collection Subscriber: unique normalized email, language N:1 required, status en
 
 Profile is a Single Type; its text is translated in ProfileTranslation. Other resources on the old home page remain supported.
 
-**profile/profile.ts, profile/profileTranslation.ts**
+**ProfileModel.ts, ProfileTranslationModel.ts**
 
 ```typescript
 export interface ProfileModel extends StrapiModel {
@@ -1120,7 +1116,7 @@ export interface LocalizedProfileModel extends
 
 name and photo required; social URLs optional; email optional and private by default; featuredProject N:1 optional; education/experience/skills/hobbies/spokenLanguages repeatable components; translations 1:N. ProfileTranslation: profile N:1 required; language N:1 required; credentials/introduction required text; content Dynamic Zone; seo optional component. Do not confuse the profile contact email with user/subscriber email. A public contact address, if intended, must be expressly authorized as a distinct public field.
 
-**profile/education.ts, experience.ts, skill.ts, hobby.ts**
+**EducationModel.ts, ExperienceModel.ts, SkillModel.ts, HobbyModel.ts**
 
 ```typescript
 export interface LocalizedLabel {
@@ -1165,7 +1161,7 @@ export interface SpokenLanguageModel extends ComponentModel {
 
 These small repeatable profile components contain invariant institution/org/key/media and localized labels as JSON, avoiding unnecessary independent collections. Their labels have exactly one entry per language code. Invariant fields institution/organization/key required text; dates optional date; media optional single; labels required JSON array. SpokenLanguage uses a relation to Language and required proficiency text (e.g., native, B2, HSK 2); it is distinct from available interface languages. The service can normalize labels into display-ready component DTOs with a single selected title/description; do not send all labels to views. If editors require independent search/publication for these components, discuss a separate content type rather than silently changing the contract.
 
-**Home presentation contract** (frontend-specific: `src/frontend/features/home/models/homeView.ts`):
+**Home presentation contract** (frontend-specific: `src/frontend/features/home/models/HomeViewModel.ts`):
 
 ```typescript
 export interface HomeViewModel {
@@ -1189,7 +1185,7 @@ Migration: credentials, content.header and description[] → ProfileTranslation;
 
 ## 14. YouTube
 
-**youtube/youtubeVideo.ts** — public normalized external video contract.
+**YoutubeVideoModel.ts** — public normalized external video contract.
 
 ```typescript
 export interface YoutubeVideoModel {
@@ -1201,7 +1197,7 @@ export interface YoutubeVideoModel {
 }
 ```
 
-**src/backend/features/youtube/models/youtubeVideoRecord.ts**
+**src/backend/features/youtube/models/YoutubeVideoRecordModel.ts**
 
 ```typescript
 export interface YoutubeVideoRecord extends
@@ -1267,7 +1263,7 @@ const languageFilter = {
 };
 
 const query = buildStrapiQuery({
-    fields: ["slug", "realizationDate", "isFeatured", "isVisible"],
+    fields: ["slug", "realizationDate", "isFeatured", "isVisible", "requireLegalAdvice"],
     pagination: { page, pageSize },
     filters: {
         $and: [
@@ -1337,6 +1333,7 @@ export function localizeProject(
         ...parent,
         repositoryUrl: parent.isPublic ? parent.repositoryUrl : null,
         projectUrl: parent.isPublic ? parent.projectUrl : null,
+        requireLegalAdvice: parent.requireLegalAdvice,
         translationDocumentId: translation.documentId,
         translationPublishedAt: translation.publishedAt,
         language: translation.language,
@@ -1413,7 +1410,9 @@ Implement by independent feature with the same conventions and use fixtures unti
 
 Tests to include:
 
-- Valid translated project shares images and URLs across languages; parent identity never becomes translation identity.
+- Valid translated project shares images, URLs and requireLegalAdvice across languages; parent identity never becomes translation identity.
+- Project list and detail return requireLegalAdvice as a boolean (including false); localized objectives is a string, not an array. Course objectives and requirements remain arrays. Missing or incorrectly typed fields are contract errors.
+- All project-owned source files follow UpperCamelCase/PascalCase; shared model files are directly in src/common/models/ and use the Model.ts suffix; imports match exact case on Linux.
 - Missing/disabled language, unpublished parent/translation and duplicate translation.
 - Distinguish 404, empty list, upstream error and invalid payload; verify pagination and language/filter conjunction.
 - Unpopulated media or nullable fields are handled without unsafe casts.
