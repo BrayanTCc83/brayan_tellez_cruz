@@ -5,7 +5,7 @@
     "description": [
         "Lua es una plataforma de cursos interna de la facultad de ingeniería, el objetivo es terminar su despliegue a lo largo de el primer semestre del año 2025, esta construido con JavaScript a modo de SPA, con una implementación propia (realizada por mí) del protocolo MPEG-DASH para el streaming de vídeo adaptativo bajo latencia."
     ],
-    "technologies": [ "html", "css", "js", "django" ],
+    "technologies": [ "html", "css", "js"  ],
     "urlweb": "https://mmedia1.fi-b.unam.mx/lua/",
     "urlgit": null,
     "cover": "lua_1.webp",

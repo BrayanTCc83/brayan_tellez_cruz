@@ -11,7 +11,7 @@
   "date": "2025年6月17日",
   "realization": "2025年11月1日",
   "cover": "inicio_sesion.webp",
-  "technologies": [ "html", "css", "js", "react", "csharp" ],
+  "technologies": [ "html", "css", "js", "react" ],
   "website": null,
   "isPublic": false,
   "code": null,
