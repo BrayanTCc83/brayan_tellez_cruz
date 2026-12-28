@@ -5,7 +5,7 @@ import PreviousArrow from "../../../../../components/react/icons/PreviusArrow";
 import "./project-gallery.css";
 
 interface Props {
-    images: MediaModel[];
+    images: Pick<MediaModel, "url" | "alternativeText">[];
     title: string;
     label: string;
     previous: string;
@@ -35,7 +35,7 @@ export default function ProjectGallery({ images, title, label, previous, next }:
             <div className="carousel-item-selector">
                 {images.map((slide, index) => (
                     <button
-                        key={slide.id}
+                        key={`${slide.url}-${index}`}
                         type="button"
                         aria-label={`${label} ${index + 1}`}
                         aria-current={index === current ? "true" : undefined}
