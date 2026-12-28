@@ -24,13 +24,15 @@ export interface ProjectModel extends StrapiModel {
 }
 
 export interface LocalizedProjectModel extends
-    Omit<ProjectModel, "translations">,
-    LocalizedIdentity {
+    Omit<ProjectModel, "translations" | "cover">,
+    Omit<LocalizedIdentity, "language"> {
+    cover: MediaModel | null;
+    language: Pick<LocalizedIdentity["language"], "code" | "isEnabled">;
     title: string;
     subtitle: string | null;
     description: string;
     content: RichContent;
-    objectives: string[];
+    objectives: string;
     seo: SeoModel | null;
 }
 
@@ -38,5 +40,5 @@ export type ProjectSummaryModel = Pick<
     LocalizedProjectModel,
     "documentId" | "slug" | "title" | "subtitle" | "description" |
     "cover" | "technologies" | "realizationDate" | "language" |
-    "translationDocumentId" | "translationPublishedAt" | "isFeatured"
+    "translationDocumentId" | "translationPublishedAt" | "isFeatured" | "requireLegalAdvice"
 >;

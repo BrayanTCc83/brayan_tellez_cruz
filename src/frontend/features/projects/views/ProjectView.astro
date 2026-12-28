@@ -1,0 +1,113 @@
+---
+import Icon from "/assets/logotipe/icon_bpp_colour.svg?raw";
+import type { LocalizedProjectModel } from "../../../../common/models/ProjectModel";
+import { getProjectLabels } from "../models/projectLabels";
+import ProjectContent from "../components/ProjectContent.astro";
+import TechnologyTags from "../components/TechnologyTags.astro";
+import ProjectGallery from "../components/react/ProjectGallery";
+
+interface Props {
+    project: LocalizedProjectModel;
+}
+
+const { project } = Astro.props;
+const labels = getProjectLabels(project.language.code);
+const translate = labels.project_details;
+const gallery = project.images.length ? project.images : project.cover ? [project.cover] : [];
+const [firstImage] = gallery;
+const published = project.translationPublishedAt.slice(0, 10);
+---
+<main id="main" class="project-detail">
+    <h1 itemprop="headline"><Fragment set:html={Icon} />{project.title}</h1>
+    {project.subtitle && <h2>{project.subtitle}</h2>}
+    <div class="profile">
+        {project.realizationDate && <p>{translate.date}: <b><time datetime={project.realizationDate}>{project.realizationDate}</time></b></p>}
+        <article>
+            <p><b>Brayan Téllez Cruz</b></p>
+            <img src="/assets/images/me/brayan.webp" alt="Brayan Téllez Cruz" width="100" height="100" />
+        </article>
+    </div>
+    <article itemscope itemtype="https://schema.org/CreativeWork">
+        <meta itemprop="name" content={project.title} />
+        <meta itemprop="author" content="Brayan Téllez Cruz" />
+        <meta itemprop="image" content={project.cover?.url} />
+        <h3>{translate.about}</h3>
+        <p itemprop="description">{project.description}</p>
+        <ProjectContent content={project.content} />
+
+        {firstImage && <h3>{translate.galery}</h3>}
+        {gallery.length > 1 ? (
+            <ProjectGallery
+                images={gallery}
+                title={project.title}
+                label={labels.gallery}
+                previous={labels.previous}
+                next={labels.next}
+                client:load
+            />
+        ) : firstImage && (
+            <div class="carousel-tablist">
+                <img class="single-gallery-image" src={firstImage.url} alt={firstImage.alternativeText ?? project.title} />
+            </div>
+        )}
+
+        {project.objectives && <section>
+            <h3>{translate.objectives}</h3>
+            <p class="project-objectives">{project.objectives}</p>
+        </section>}
+
+        {project.isPublic && (project.repositoryUrl || project.projectUrl) && <section>
+            <h3>{translate.links}</h3>
+            <ul>
+                {project.repositoryUrl && <li><a href={project.repositoryUrl}>{labels.repository}</a></li>}
+                {project.projectUrl && <li><a href={project.projectUrl}>{labels.website}</a></li>}
+            </ul>
+        </section>}
+
+        {project.technologies.length > 0 && <section>
+            <h3>{translate.technlologies}</h3>
+            <div class="techs"><TechnologyTags technologies={project.technologies} /></div>
+        </section>}
+
+        {project.clients.length > 0 && <section>
+            <h3>{translate.clients}</h3>
+            <div class="clients">
+                {project.clients.map(client => (
+                    <figure>
+                        {client.logo && <img src={client.logo.url} alt={client.logo.alternativeText ?? ""} width="200" height="200" loading="lazy" />}
+                        <figcaption>{client.website ? <a href={client.website}>{client.name}</a> : client.name}</figcaption>
+                    </figure>
+                ))}
+            </div>
+        </section>}
+        <footer><p>{translate.publish}<time datetime={project.translationPublishedAt} itemprop="datePublished">{published}</time>. Brayan Téllez Cruz.</p></footer>
+    </article>
+</main>
+
+<style>
+    #main.project-detail {
+        width: min(100%, max(975px, 50vw));
+        overflow-wrap: anywhere;
+    }
+
+    .project-detail > article {
+        min-width: 0;
+        padding: clamp(15px, 4vw, 40px);
+    }
+
+    .profile,
+    .clients {
+        flex-wrap: wrap;
+    }
+
+    .project-objectives {
+        white-space: pre-line;
+    }
+
+    .single-gallery-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: black;
+    }
+</style>

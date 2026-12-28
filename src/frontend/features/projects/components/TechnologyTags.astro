@@ -1,0 +1,15 @@
+---
+import type { TechnologyModel } from "../../../../common/models/TechnologyModel";
+
+interface Props {
+    technologies: TechnologyModel[];
+}
+
+const { technologies } = Astro.props;
+---
+{technologies.map(technology => (
+    <span class={`tag button-lang ${technology.slug}`}>
+        {technology.icon && <img src={technology.icon.url} alt="" width="24" height="24" loading="lazy" />}
+        <span>{technology.name}</span>
+    </span>
+))}

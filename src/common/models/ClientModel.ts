@@ -1,7 +1,7 @@
 import type { MediaModel } from "./MediaModel";
-import type { StrapiErrorModel } from "./StrapiModel";
+import type { StrapiModel } from "./StrapiModel";
 
-export interface ClientModel extends StrapiErrorModel {
+export interface ClientModel extends StrapiModel {
     name: string;
     slug: string;
     logo: MediaModel | null;
