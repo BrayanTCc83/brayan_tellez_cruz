@@ -32,7 +32,6 @@ const published = project.translationPublishedAt.slice(0, 10);
         <meta itemprop="author" content="Brayan Téllez Cruz" />
         <meta itemprop="image" content={project.cover?.url} />
         <h3>{translate.about}</h3>
-        <p itemprop="description">{project.description}</p>
         <ProjectContent content={project.content} />
 
         {firstImage && <h3>{translate.galery}</h3>}
