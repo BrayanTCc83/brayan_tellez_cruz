@@ -2,7 +2,7 @@
 import Icon from "/assets/logotipe/icon_bpp_colour.svg?raw";
 import type { LocalizedProjectModel } from "../../../../common/models/ProjectModel";
 import { getProjectLabels } from "../models/projectLabels";
-import ProjectContent from "../components/ProjectContent.astro";
+import RichContent from "../../../common/components/RichContent.astro";
 import TechnologyTags from "../components/TechnologyTags.astro";
 import ProjectGallery from "../components/react/ProjectGallery";
 
@@ -32,7 +32,7 @@ const published = project.translationPublishedAt.slice(0, 10);
         <meta itemprop="author" content="Brayan Téllez Cruz" />
         <meta itemprop="image" content={project.cover?.url} />
         <h3>{translate.about}</h3>
-        <ProjectContent content={project.content} />
+        <RichContent content={project.content} />
 
         {firstImage && <h3>{translate.galery}</h3>}
         {gallery.length > 1 ? (

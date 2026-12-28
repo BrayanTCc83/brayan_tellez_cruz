@@ -1,0 +1,45 @@
+---
+import MX from "/assets/flags/mx.svg?raw";
+import CH from "/assets/flags/ch.svg?raw";
+import UK from "/assets/flags/uk.svg?raw";
+import type { ArticleSummaryModel } from "../../../../common/models/ArticleModel";
+
+interface Props {
+    article: ArticleSummaryModel;
+    lang: string;
+    time: string;
+}
+
+const { article, lang, time } = Astro.props;
+const flag = lang === "es" ? MX : lang === "en" ? UK : CH;
+---
+<article class="container">
+    {article.cover && <img src={article.cover.url} alt={article.cover.alternativeText ?? ""} width="200" height="200" loading="lazy" />}
+    <div>
+        <h2>{article.title}</h2>
+        <p>{article.description}</p>
+        <b>Brayan Téllez Cruz</b>
+        <span>{article.readingTime} {time}</span>
+    </div>
+    <span class="tag lang article-language"><Fragment set:html={flag} /><span class="visually-hidden">{article.language.nativeName}</span></span>
+    <a aria-label={article.title} href={`/${lang}/articles/${article.slug}`}></a>
+</article>
+
+<style>
+    .article-language {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        min-width: fit-content;
+        background: var(--shadow-color);
+    }
+
+    .article-language :global(svg) {
+        width: 24px;
+        height: 24px;
+    }
+
+    article:not(:has(> img)) .article-language {
+        position: static;
+    }
+</style>

@@ -7,7 +7,6 @@ import react from '@astrojs/react';
 import baseUrl from './src/router/_base';
 
 import { GetLearnLessonsPaths, GetLearnPaths } from './src/router/learn';
-import { GetBlogsPaths } from './src/router/blogs';
 import { GetProjectsPaths } from './src/router/projects';
 
 export default defineConfig({
@@ -38,7 +37,6 @@ export default defineConfig({
                 `${baseUrl}/zh`,
                 ...GetLearnPaths(),
                 ...GetLearnLessonsPaths(),
-                ...GetBlogsPaths(),
                 ...GetProjectsPaths()
             ]
         })

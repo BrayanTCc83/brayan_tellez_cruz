@@ -19,7 +19,7 @@ import AboutEN from "../../data/en/translation.json";
 import AboutCH from "../../data/zh/translation.json";
 
 import LanguageController from "../../components/LanguageController.astro";
-import Carousel from "../../components/react/Carousel";
+import ProjectGallery from "../../frontend/features/projects/components/react/ProjectGallery";
 
 import { AboutMe, MainProject, MainProjectImages } from "../../api/aboutme.ts";
 import { GetLatestProjects } from "../../api/projects.ts";
@@ -145,7 +145,16 @@ const about_me = aboutme.content;
       }
     </div>
     <section itemprop="image" aria-label={translation.wai.carousel}>
-      <Carousel images={images} client:only="react"/>
+      {Array.isArray(images) && images.length > 0 && (
+        <ProjectGallery
+          images={images.map(url => ({ url, alternativeText: null }))}
+          title={mainproject.name}
+          label={translation.wai.carousel}
+          previous={lang === SPANISH ? "Anterior" : lang === ENGLISH ? "Previous" : "???"}
+          next={lang === SPANISH ? "Siguiente" : lang === ENGLISH ? "Next" : "???"}
+          client:load
+        />
+      )}
     </section>
     <div class="tags" aria-label={translation.wai.project_urls}>
       {

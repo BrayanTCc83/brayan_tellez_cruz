@@ -1,14 +1,15 @@
 ---
-import type { RichContent } from "../../../../common/models/RichContentModel";
+import type { RichContent } from "../../../common/models/RichContentModel";
 import InlineContent from "./InlineContent.astro";
 
 interface Props {
     content: RichContent;
+    editorialFigures?: boolean;
 }
 
-const { content } = Astro.props;
+const { content, editorialFigures = false } = Astro.props;
 ---
-<div class="project-content">
+<div class="rich-content">
     {content.map(block => {
         switch (block.__component) {
             case "content.heading": {
@@ -18,10 +19,10 @@ const { content } = Astro.props;
             case "content.paragraph":
                 return <p><InlineContent nodes={block.content} /></p>;
             case "content.image":
-                return <figure>
+                return <div class:list={{ fragment: editorialFigures }}><figure class:list={{ center: editorialFigures }}>
                     <img src={block.image.url} alt={block.alt ?? block.image.alternativeText ?? ""} loading="lazy" />
                     {block.caption && <figcaption>{block.caption}</figcaption>}
-                </figure>;
+                </figure></div>;
             case "content.video":
                 return <p><a href={block.url}>{block.caption ?? block.url}</a></p>;
             case "content.code":
@@ -56,11 +57,11 @@ const { content } = Astro.props;
 </div>
 
 <style>
-    .project-content {
+    .rich-content {
         overflow-wrap: anywhere;
     }
 
-    .project-content img {
+    .rich-content img {
         max-width: 100%;
         height: auto;
         object-fit: contain;

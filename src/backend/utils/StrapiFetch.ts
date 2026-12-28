@@ -14,6 +14,7 @@ export interface StrapiFetch {
 export interface StrapiQuery {
     fields?: string[];
     populate?: Record<string, StrapiQuery | boolean>;
+    on?: Record<string, StrapiQuery | boolean>;
     status?: "published" | "draft";
     filters?: Record<string, unknown>;
     sort?: string[];

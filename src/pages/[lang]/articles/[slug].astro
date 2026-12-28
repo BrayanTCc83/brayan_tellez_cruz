@@ -1,0 +1,70 @@
+---
+import Template from "../../../template/Template.astro";
+import Breadcrumb from "../../../components/Breadcrumb.astro";
+import LanguageController from "../../../components/LanguageController.astro";
+import RichContent from "../../../frontend/common/components/RichContent.astro";
+import { getArticleLabels } from "../../../frontend/features/articles/models/articleLabels";
+import { ArticleRequestError, getArticle } from "../../../frontend/features/articles/services/ArticleService";
+
+const { lang = "es", slug } = Astro.params;
+const labels = getArticleLabels(lang);
+let article: Awaited<ReturnType<typeof getArticle>> | undefined;
+try {
+    article = await getArticle(Astro.url, lang, slug);
+} catch (error) {
+    Astro.response.status = error instanceof ArticleRequestError ? error.status : 502;
+}
+
+const detail = labels.blog_post;
+const routes = [
+    { text: "Brayan Téllez", href: "/" },
+    { text: labels.blogs.title, href: `/${lang}/articles` },
+    ...(article ? [{ text: article.title, href: Astro.url.pathname }] : []),
+];
+const title = article?.seo?.title ?? article?.title ?? labels.blogs.title;
+const description = article?.seo?.description ?? article?.description;
+const image = article?.seo?.image?.url ?? article?.cover?.url;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const seo = article && {
+    title,
+    description,
+    keywords: article.seo?.keywords ?? [],
+    og: { title, description, image, type: "article", url: canonical },
+    twitter: { title, description, image },
+    canonical: { url: canonical },
+};
+---
+<Template includes={["lang-buttons", "blogpost"]} lang={lang} title={`Brayan Téllez | ${title}`} notifications={true} seo={seo}>
+    <Breadcrumb routes={routes} />
+    <LanguageController lang={lang} />
+    {article ? (
+        <article id="main" class="article-detail" itemscope itemtype="https://schema.org/BlogPosting">
+            <h1 itemprop="headline">{article.title}</h1>
+            <h2 itemprop="description">{article.description}</h2>
+            <div itemprop="author" itemscope itemtype="https://schema.org/Person">
+                <span itemprop="name">Brayan Téllez Cruz</span>
+            </div>
+            <span class="extra">{detail.duration}: {article.readingTime} {detail.time}.</span>
+            <span class="extra">{detail.publish}: <time itemprop="datePublished" datetime={article.translationPublishedAt}>{article.translationPublishedAt.slice(0, 10)}</time>.</span>
+            <meta itemprop="timeRequired" content={`PT${article.readingTime}M`} />
+            {article.cover && <img src={article.cover.url} alt={article.cover.alternativeText ?? ""} class="poster" width={article.cover.width ?? undefined} height={article.cover.height ?? undefined} itemprop="image" />}
+            <main itemprop="articleBody"><RichContent content={article.content} editorialFigures /></main>
+        </article>
+    ) : (
+        <main id="main" class="article-detail">
+            <h1>{Astro.response.status === 404 ? labels.missing : labels.failed}</h1>
+            <a href={`/${lang}/articles`}>{labels.blogs.title}</a>
+        </main>
+    )}
+</Template>
+
+<style>
+    #main.article-detail {
+        width: min(calc(100% - 40px), max(975px, 50vw));
+        min-width: 0;
+    }
+
+    .poster {
+        height: auto;
+    }
+</style>

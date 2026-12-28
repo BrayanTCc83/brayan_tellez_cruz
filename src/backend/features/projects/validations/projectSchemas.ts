@@ -1,46 +1,9 @@
 import { z } from "zod";
-import { SPANISH, ENGLISH, CHINESE } from "../../../../utils/langs";
+import { content, contentLanguage as projectLanguage, dateTime, documentFields, httpUrl, languageIdentity as language, media, nullableText, page as projectPage, pagination, seo, slug as projectSlug, text } from "../../../../common/validations/contentSchemas";
 
-export const projectLanguage = z.enum([SPANISH, ENGLISH, CHINESE]);
-export const projectSlug = z.string().regex(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/);
+export { projectLanguage, projectPage, projectSlug };
 export const projectPageSize = 24;
-export const projectPage = z.coerce.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
 
-const text = z.string();
-const nullableText = text.nullish().transform(value => value ?? null);
-const dateTime = z.iso.datetime({ offset: true });
-const httpUrl = z.url({ protocol: /^https?$/ });
-const mediaUrl = z.union([httpUrl, z.string().regex(/^\/(?![\/\\])[^\\]*$/)]);
-const documentFields = {
-    id: z.number().int(),
-    documentId: text.min(1),
-    createdAt: dateTime,
-    updatedAt: dateTime,
-    publishedAt: dateTime.nullable().optional(),
-};
-const language = z.object({ code: projectLanguage, isEnabled: z.boolean() });
-const mediaFormat = z.object({
-    url: mediaUrl,
-    width: z.number(),
-    height: z.number(),
-    size: z.number(),
-    mime: text,
-    ext: text,
-});
-const media = z.object({
-    id: z.number().int(),
-    documentId: text.optional(),
-    name: text,
-    alternativeText: nullableText,
-    caption: nullableText,
-    width: z.number().nullable(),
-    height: z.number().nullable(),
-    url: mediaUrl,
-    mime: text,
-    ext: text,
-    size: z.number(),
-    formats: z.record(text, mediaFormat).nullish(),
-});
 const technology = z.object({
     ...documentFields,
     name: text,
@@ -55,31 +18,6 @@ const client = z.object({
     logo: media.nullish().transform(value => value ?? null),
     website: httpUrl.nullish().transform(value => value ?? null),
 });
-const id = z.number().int();
-const marks = z.array(z.enum(["bold", "italic", "underline", "strikethrough", "code"]));
-const inlineText = z.object({ text, marks });
-const inline = z.array(z.discriminatedUnion("type", [
-    inlineText.extend({ type: z.literal("text") }),
-    z.object({ type: z.literal("link"), url: httpUrl, children: z.array(inlineText) }),
-]));
-const content = z.array(z.discriminatedUnion("__component", [
-    z.object({ id, __component: z.literal("content.heading"), level: z.literal([2, 3, 4, 5, 6]), text }),
-    z.object({ id, __component: z.literal("content.paragraph"), content: inline }),
-    z.object({ id, __component: z.literal("content.image"), image: media, alt: nullableText, caption: nullableText }),
-    z.object({ id, __component: z.literal("content.video"), url: httpUrl, caption: nullableText }),
-    z.object({ id, __component: z.literal("content.code"), language: text, code: text, filename: nullableText }),
-    z.object({
-        id,
-        __component: z.literal("content.table"),
-        headers: z.array(text),
-        rows: z.array(z.array(text)),
-        caption: nullableText,
-    }).refine(({ headers, rows }) => rows.every(row => row.length === headers.length)),
-    z.object({ id, __component: z.literal("content.list"), ordered: z.boolean(), items: z.array(inline) }),
-    z.object({ id, __component: z.literal("content.quote"), content: inline, attribution: nullableText }),
-    z.object({ id, __component: z.literal("content.callout"), variant: z.enum(["info", "warning", "tip"]), title: nullableText, content: inline }),
-]));
-const seo = z.object({ id, title: nullableText, description: nullableText, keywords: z.array(text).default([]), image: media.nullish().transform(value => value ?? null) });
 const translationSummary = z.object({
     documentId: text.min(1),
     publishedAt: dateTime.nullable(),
@@ -149,12 +87,6 @@ export const localizedProjectCard = parentSummary.omit({ publishedAt: true, isVi
 export const localizedProjectDetail = parentDetail.extend(localizedIdentity.shape).extend(
     { ...translationDetail.pick({ content: true, seo: true }).shape, objectives: text },
 );
-const pagination = z.object({
-    page: z.number().int().min(1),
-    pageSize: z.number().int().min(1),
-    pageCount: z.number().int().min(0),
-    total: z.number().int().min(0),
-});
 export const strapiProjectPage = z.object({
     data: z.array(strapiProjectSummary),
     meta: z.object({ pagination }),
