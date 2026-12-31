@@ -28,10 +28,10 @@ const { content, editorialFigures = false } = Astro.props;
             case "content.code":
                 return <figure>
                     {block.filename && <figcaption>{block.filename}</figcaption>}
-                    <pre><code>{block.code}</code></pre>
+                    <pre tabindex="0"><code>{block.code}</code></pre>
                 </figure>;
             case "content.table":
-                return <div class="table-scroll">
+                return <div class="table-scroll" tabindex="0">
                     <table>
                         {block.caption && <caption>{block.caption}</caption>}
                         <thead><tr>{block.headers.map(header => <th scope="col">{header}</th>)}</tr></thead>
@@ -58,8 +58,9 @@ const { content, editorialFigures = false } = Astro.props;
 
 <style>
     .rich-content {
-        overflow-wrap: normal;
-        max-width: 1000px;
+        min-width: 0;
+        width: min(100%, 1000px);
+        overflow-wrap: anywhere;
     }
 
     .rich-content img {
@@ -72,5 +73,15 @@ const { content, editorialFigures = false } = Astro.props;
     pre {
         max-width: 100%;
         overflow: auto;
+    }
+
+    pre,
+    code {
+        font-family: ui-monospace, monospace;
+    }
+
+    pre {
+        white-space: pre;
+        overflow-wrap: normal;
     }
 </style>

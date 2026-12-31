@@ -107,7 +107,7 @@ export function buildCourseGraph(course: GraphCourse, url: string) {
             href: `#module-${module.slug}`,
             kind: "module",
             x: padding + columnWidth,
-            y: padding + (row + (rows - 1) / 2) * rowHeight,
+            y: padding + row * rowHeight,
         });
         row += rows;
     }
@@ -119,7 +119,7 @@ export function buildCourseGraph(course: GraphCourse, url: string) {
         href: "#course-overview",
         kind: "course",
         x: padding,
-        y: padding + Math.max(0, (row - 1) / 2) * rowHeight,
+        y: padding,
     });
     nodes.sort((a, b) => a.x - b.x || a.y - b.y);
 

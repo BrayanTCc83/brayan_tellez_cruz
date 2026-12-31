@@ -44,3 +44,21 @@ const { routes } = {
 
     observerBreadcrumb.observe(sentinelBreadcrumb);
 </script>
+
+<style>
+    nav.breadcrumb {
+        grid-column: 1 / -1;
+        min-width: 0;
+        padding-inline: 0;
+    }
+
+    @media (width < 800px) {
+        nav.breadcrumb {
+            position: static;
+        }
+
+        nav.breadcrumb :global(a) {
+            min-height: 44px;
+        }
+    }
+</style>

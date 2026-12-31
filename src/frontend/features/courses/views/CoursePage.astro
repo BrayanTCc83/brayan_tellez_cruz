@@ -20,6 +20,7 @@ const { data: course, errorStatus } = Astro.props;
                 <h1 id="course-overview" tabindex="-1">{course.title}</h1>
                 <p>{course.description}</p>
                 <p>{course.level && `${labels[course.level]} · `}{labels.free}</p>
+                <a class="course-syllabus-jump" href="#syllabus">{labels.syllabus}</a>
                 {course.cover && <img class="course-cover" src={course.cover.url} alt={course.cover.alternativeText ?? ""} width={course.cover.width ?? undefined} height={course.cover.height ?? undefined} />}
                 <RichContent content={course.content} editorialFigures />
                 {course.objectives.length > 0 && <section>

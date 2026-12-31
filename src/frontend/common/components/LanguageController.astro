@@ -56,6 +56,15 @@ const lang = Astro.props.lang;
     );
 
     langs.onclick = () => {
-        langsOptions.classList.toggle('hide');
+        const hidden = langsOptions.classList.toggle('hide');
+        langs.setAttribute('aria-expanded', String(!hidden));
     }
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !langsOptions.classList.contains('hide')) {
+            langsOptions.classList.add('hide');
+            langs.setAttribute('aria-expanded', 'false');
+            langs.focus();
+        }
+    });
 </script>

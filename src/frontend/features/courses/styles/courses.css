@@ -5,6 +5,7 @@ body:has(.course-breadcrumb) {
     grid-template-areas: "n" "b" "p";
     gap: clamp(0.75rem, 2vw, 1.5rem);
     padding: clamp(0.5rem, 3vw, 1.5rem);
+    padding-bottom: calc(var(--floating-bottom) + 60px);
 }
 
 .course-breadcrumb {
@@ -44,10 +45,10 @@ body:has(.course-breadcrumb) {
 .course-body,
 .course-syllabus nav {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     min-width: 0;
 }
-
 
 .course-body {
     align-content: start;
@@ -72,6 +73,7 @@ body:has(.course-breadcrumb) {
 .course-syllabus {
     align-self: start;
     scroll-margin-top: 110px;
+    overflow-wrap: anywhere;
 }
 
 .course-syllabus section[id],
@@ -84,6 +86,20 @@ body:has(.course-breadcrumb) {
     font-weight: bold;
 }
 
+.course-syllabus a,
+.course-syllabus-jump {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.course-syllabus-jump {
+    justify-self: start;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--second-color);
+    border-radius: 8px;
+}
+
 .course-link:hover,
 .course-link:focus-visible {
     background: var(--shadow-color-dark);
@@ -91,7 +107,9 @@ body:has(.course-breadcrumb) {
 }
 
 .course-link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     justify-self: start;
     max-width: 100%;
     padding: 0.4rem 0.65rem;
@@ -106,6 +124,14 @@ body:has(.course-breadcrumb) {
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.75rem;
+}
+
+@media (width < 600px) {
+    .course-lesson-navigation > a {
+        flex: 1 1 100%;
+        justify-content: center;
+        text-align: center;
+    }
 }
 
 .course-body :focus-visible,
