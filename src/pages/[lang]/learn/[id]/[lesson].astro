@@ -1,116 +1,57 @@
 ---
-import LanguageController from "../../../../components/LanguageController.astro";
-import Template from "../../../../template/Template.astro";
+import ErrorPage from "../../../../frontend/errors/ErrorPage.astro";
+import { getPageErrorStatus } from "../../../../frontend/common/services/PageRequestError";
+import RichContent from "../../../../frontend/common/components/RichContent.astro";
+import CourseLayout from "../../../../frontend/features/courses/components/CourseLayout.astro";
+import CourseSyllabus from "../../../../frontend/features/courses/components/CourseSyllabus.astro";
+import { getCourseLabels } from "../../../../frontend/features/courses/models/courseLabels";
+import { getLesson } from "../../../../frontend/features/courses/services/CourseService";
 
-import Learns from "../../../../../public/assets/learn/learn.json";
-import type { ITable, ICode, IMedia } from "../../../../interface/Learn";
-import { GetTheme } from "../../../../api/learn";
-import LANGS_SUPPORTED from "../../../../utils/langs";
-
-export async function getStaticPaths() {
-    return Learns.flatMap( ({id, themes}) => themes.flatMap( lesson => LANGS_SUPPORTED.flatMap(lang => ({ params: { lang, id, lesson } }))) );
+const { lang = "es", id, lesson } = Astro.params;
+const labels = getCourseLabels(lang);
+let errorStatus: number | undefined;
+let data: Awaited<ReturnType<typeof getLesson>> | undefined;
+try {
+    data = await getLesson(Astro.url, lang, id, lesson);
+} catch (error) {
+    errorStatus = getPageErrorStatus(error);
 }
 
-const { lang, id, lesson } = Astro.params;
-const theme = await GetTheme({ lang, id, lesson });
-
-const title = `${theme.title} - ${id} | Brayan Téllez`;
-const description = theme.resume;
-const url = `https://tusitio.com/${lang}/learn/${id}/${lesson}`;
-const image = '/assets/logotipe/Logo Bpp Colored.webp';
+const courseUrl = `/${lang}/learn/${data?.course.slug ?? id}`;
 ---
-<Template
-    includes={['learn-cover', 'lang-buttons']}
-    lang={lang}
-    title={`${theme.title} - ${id} | Brayan Téllez`}
-    keywords={theme.keywords}
-    seo={{
-        title,
-        description,
-        og: {
-            type: "article",
-            title,
-            description,
-            url,
-            image
-        },
-        twitter: {
-            card: "summary_large_image",
-            title,
-            description,
-            image
-        },
-        canonical: url
-    }}
-    notifications={true}
->
-    <LanguageController lang={lang}/>
-    <aside class="container">
-        <h3>Temario.</h3>
-        <ul>
-            <li>
-                <a href={`/${lang}/learn/${id}`}>{theme.themes.text}</a>
-            </li>
-            {
-                theme.themes.themes.map( theme => 
-                    <li>
-                        <a class={theme.id === lesson ? 'current': ''} href={`/${lang}/learn/${id}/${theme.id}`}>{theme.text}</a>
-                    </li>
-                )
-            }
-        </ul>
-    </aside>
-    <main>
-        <h1>{theme.title}</h1>
-        <p>{theme.resume}</p>
-        {
-            Object.entries(theme.sections).map( ([ key, { section, content, content_under, extra } ]) => <div id={key}>
-                <h3>{ section }</h3>
-                <p><Fragment set:html={ content }/></p>
-                {
-                    extra ? extra.map( ({ type, ...rest }) => {
-                        return type === 'img' ?
-                            <figure class="img">
-                                <img src={(rest as IMedia).src} alt={(rest as IMedia).alt}>
-                                <figcaption>{(rest as IMedia).caption}</figcaption>
-                            </figure>
-                        : type === 'video' ? 
-                            <figure class="video">
-                                <iframe src={(rest as IMedia).src}></iframe>
-                                <figcaption>{(rest as IMedia).caption}</figcaption>
-                            </figure>
-                        : type === 'code' ?
-                            <div class="code">
-                                <pre class="container">{(rest as ICode).code}</pre>
-                                <span>{(rest as ICode).lang[0]}</span>
-                            </div>
-                        : type === 'table' ?
-                            <table>
-                                <thead>
-                                    {
-                                        (rest as ITable).headers.map( h => <th>{h}</th> )
-                                    }
-                                </thead>
-                                <tbody>
-                                    {
-                                        (rest as ITable).rows.map( r => <tr>
-                                            {
-                                                r.map( c => <td>{c}</td> )
-                                            }
-                                        </tr> )
-                                    }
-                                </tbody>
-                                <caption>{(rest as ITable).caption}</caption>
-                            </table>
-                        : null
-                    }) : null
-                }
-                { content_under ?  <p><Fragment set:html={ content_under }/></p>: null }
-            </div>)
-        }
-    </main>
-    <footer>
-        <button class="lang container">Anterior</button>
-        <button class="lang container">Siguiente</button>
-    </footer>
-</Template>
+{!data ? <ErrorPage status={errorStatus} lang={lang} section="learn" /> : (
+    <CourseLayout
+        lang={lang}
+        parent={data?.course}
+        title={data?.lesson.title}
+        description={data?.lesson.description}
+        image={data.course.cover?.url}
+        editorialSeo={data?.lesson.seo}
+    >
+        <div class="course-shell with-syllabus">
+            <main class="course-body">
+                <h1>{data.lesson.title}</h1>
+                <p>{data.lesson.description}</p>
+                {data.lesson.duration !== null && data.lesson.duration > 0 && <p>{data.lesson.duration} {labels.minutes}</p>}
+                {data.lesson.youtubeUrl && <a class="course-link" href={data.lesson.youtubeUrl}>{labels.playlist}</a>}
+                <a class="course-syllabus-jump" href="#syllabus">{labels.syllabus}</a>
+                <RichContent content={data.lesson.content} editorialFigures />
+                {(data.navigation.previous || data.navigation.next) && (
+                    <nav class="course-lesson-navigation" aria-label={labels.syllabus}>
+                        {data.navigation.previous && (
+                            <a class="course-link" rel="prev" href={`${courseUrl}/${data.navigation.previous.slug}`}>
+                                {labels.previous} · {data.navigation.previous.title}
+                            </a>
+                        )}
+                        {data.navigation.next && (
+                            <a class="course-link" rel="next" href={`${courseUrl}/${data.navigation.next.slug}`}>
+                                {labels.next} · {data.navigation.next.title}
+                            </a>
+                        )}
+                    </nav>
+                )}
+            </main>
+            <CourseSyllabus index={data.index} lang={lang} slug={data.course.slug} current={data.lesson.slug} />
+        </div>
+    </CourseLayout>
+)}

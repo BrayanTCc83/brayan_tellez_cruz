@@ -4,12 +4,14 @@ import { SPANISH, ENGLISH, CHINESE } from "../../utils/langs";
 export const contentLanguage = z.enum([SPANISH, ENGLISH, CHINESE]);
 export type ContentLanguage = z.infer<typeof contentLanguage>;
 export const slug = z.string().regex(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/);
+export const searchText = z.string().min(1).max(50).regex(/^[\p{L}\p{N} ]+$/u);
 export const page = z.coerce.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
 
 export const text = z.string();
 export const nullableText = text.nullish().transform(value => value ?? null);
 export const dateTime = z.iso.datetime({ offset: true });
 export const httpUrl = z.url({ protocol: /^https?$/ });
+export const contentLink = z.union([httpUrl, z.string().regex(/^\/(?![\/\\])[^\\\u0000-\u001f\u007f]*$/)]);
 const mediaUrl = z.union([httpUrl, z.string().regex(/^\/(?![\/\\])[^\\]*$/)]);
 export const documentFields = {
     id: z.number().int(),
@@ -18,7 +20,6 @@ export const documentFields = {
     updatedAt: dateTime,
     publishedAt: dateTime.nullable().optional(),
 };
-export const languageIdentity = z.object({ code: contentLanguage, isEnabled: z.boolean() });
 const mediaFormat = z.object({
     url: mediaUrl,
     width: z.number(),
@@ -46,7 +47,7 @@ const marks = z.array(z.enum(["bold", "italic", "underline", "strikethrough", "c
 const inlineText = z.object({ text, marks });
 const inline = z.array(z.discriminatedUnion("type", [
     inlineText.extend({ type: z.literal("text") }),
-    z.object({ type: z.literal("link"), url: httpUrl, children: z.array(inlineText) }),
+    z.object({ type: z.literal("link"), url: contentLink, children: z.array(inlineText) }),
 ]));
 export const content = z.array(z.discriminatedUnion("__component", [
     z.object({ id, __component: z.literal("content.heading"), level: z.literal([2, 3, 4, 5, 6]), text }),
@@ -65,10 +66,30 @@ export const content = z.array(z.discriminatedUnion("__component", [
     z.object({ id, __component: z.literal("content.quote"), content: inline, attribution: nullableText }),
     z.object({ id, __component: z.literal("content.callout"), variant: z.enum(["info", "warning", "tip"]), title: nullableText, content: inline }),
 ]));
-export const seo = z.object({ id, title: nullableText, description: nullableText, keywords: z.array(text).default([]), image: media.nullish().transform(value => value ?? null) });
+export const seo = z.object({
+    id,
+    title: nullableText,
+    description: nullableText,
+    keywords: z.union([z.array(text), text]).nullish().transform(value =>
+        typeof value === "string" ? value.split(/[,;\r\n]+/).map(keyword => keyword.trim()).filter(Boolean) : value ?? [],
+    ),
+    image: media.nullish().transform(value => value ?? null),
+});
 export const pagination = z.object({
     page: z.number().int().min(1),
     pageSize: z.number().int().min(1),
     pageCount: z.number().int().min(0),
     total: z.number().int().min(0),
 });
+
+export const language = z.object({
+    ...documentFields,
+    code: text.min(1),
+    name: text,
+    nativeName: text,
+    isEnabled: z.boolean(),
+});
+
+export function routeLanguageCode(code: string): string {
+    return code.toLowerCase().split("-")[0];
+}

@@ -1,25 +1,9 @@
+import { translationFilter } from "../../../common/queries/Translation";
 import type { ContentLanguage } from "../../../../common/validations/contentSchemas";
 import { buildGetEndpoint, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
 import { strapiArticleDetail, strapiArticlePage } from "../validations/ArticlePayload";
 
 const sort = ["publishedAt:desc", "documentId:asc"];
-
-const localeCodes = {
-    es: ["es", "es-MX"],
-    en: ["en", "en-US"],
-    zh: ["zh", "zh-CH", "zh-CN"],
-};
-
-function translationFilter(lang: ContentLanguage, search?: string) {
-    return {
-        publishedAt: { $notNull: true },
-        language: {
-            isEnabled: { $eq: true },
-            code: { $in: localeCodes[lang] },
-        },
-        ...(search && { title: { $containsi: search } }),
-    };
-}
 
 async function fetchArticles(query: StrapiQuery): Promise<unknown> {
     const response = await strapiFetch({ endpoint: buildGetEndpoint("articles", { ...query, status: "published" }) });

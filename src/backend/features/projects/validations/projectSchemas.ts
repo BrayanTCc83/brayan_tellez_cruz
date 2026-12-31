@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { content, contentLanguage as projectLanguage, dateTime, documentFields, httpUrl, languageIdentity as language, media, nullableText, page as projectPage, pagination, seo, slug as projectSlug, text } from "../../../../common/validations/contentSchemas";
+import { strapiRichContent } from "../../../common/validations/StrapiRichContent";
+import { contentLanguage as projectLanguage, dateTime, documentFields, httpUrl, language, media, nullableText, page as projectPage, pagination, seo, slug as projectSlug, text } from "../../../../common/validations/contentSchemas";
 
 export { projectLanguage, projectPage, projectSlug };
 export const projectPageSize = 24;
@@ -21,39 +22,15 @@ const client = z.object({
 const translationSummary = z.object({
     documentId: text.min(1),
     publishedAt: dateTime.nullable(),
+    language,
     title: text.min(1),
     subtitle: nullableText,
     description: text.nullish().transform(value => value ?? ""),
 });
-const blockMarks = ["bold", "italic", "underline", "strikethrough", "code"] as const;
-const blocksParagraph = z.object({
-    type: z.literal("paragraph"),
-    children: z.array(z.object({
-        type: z.literal("text"),
-        text,
-        bold: z.boolean().optional(),
-        italic: z.boolean().optional(),
-        underline: z.boolean().optional(),
-        strikethrough: z.boolean().optional(),
-        code: z.boolean().optional(),
-    })),
-});
-const projectContent = z.union([
-    content,
-    z.array(blocksParagraph).transform(blocks => blocks.map((block, index) => ({
-        id: index + 1,
-        __component: "content.paragraph" as const,
-        content: block.children.map(child => ({
-            type: child.type,
-            text: child.text,
-            marks: blockMarks.filter(mark => child[mark]),
-        })),
-    }))),
-]);
 const translationDetail = translationSummary.extend({
     objectives: text.nullish(),
     objetives: text.nullish(),
-    content: projectContent.nullish().transform(value => value ?? []),
+    content: strapiRichContent.nullish().transform(value => value ?? []),
     seo: seo.nullish().transform(value => value ?? null),
 });
 const parentSummary = z.object({
@@ -66,7 +43,7 @@ const parentSummary = z.object({
     realizationDate: z.iso.date().nullish().transform(value => value ?? null),
     isFeatured: z.boolean().default(false),
     isVisible: z.boolean(),
-    requireLegalAdvice: z.boolean(),
+    requireLegalAdvice: z.transform( value => Boolean(value) ),
 });
 const parentDetail = parentSummary.extend({
     ...documentFields,

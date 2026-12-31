@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import type { MediaModel } from "../../../../common/models/MediaModel";
 import type { LocalizedProjectModel, ProjectSummaryModel } from "../../../../common/models/ProjectModel";
-import { SPANISH } from "../../../../utils/langs";
+import { routeLanguageCode, type ContentLanguage } from "../../../../common/validations/contentSchemas";
 import type { IProject } from "../../../../interface/LangSupport";
 import { queryProjectDetail, queryProjectPage } from "../queries/ProjectQueries";
 import type { strapiProjectSummary } from "../validations/projectSchemas";
@@ -36,11 +36,12 @@ function normalizeMedia(project: Pick<ProjectSummary, "cover" | "images" | "tech
 
 function selectTranslation<T extends ProjectSummary["translations"][number]>(
     project: { isVisible: boolean; publishedAt?: string | null; translations: T[] },
+    lang: ContentLanguage,
 ) {
     const [translation, duplicate] = project.translations;
     if (
         !project.isVisible || !project.publishedAt || !translation?.publishedAt ||
-        duplicate
+        duplicate || !translation.language.isEnabled || routeLanguageCode(translation.language.code) !== lang
     ) {
         throw new Error("Unexpected project publication or translation");
     }
@@ -48,7 +49,7 @@ function selectTranslation<T extends ProjectSummary["translations"][number]>(
     const identity = {
         translationDocumentId: translation.documentId,
         translationPublishedAt: translation.publishedAt,
-        language: { code: SPANISH, isEnabled: true },
+        language: translation.language,
         title: translation.title,
         subtitle: translation.subtitle,
         description: translation.description,
@@ -56,13 +57,8 @@ function selectTranslation<T extends ProjectSummary["translations"][number]>(
     return { translation, identity };
 }
 
-export async function listProjects(lang: string, page: number, pageSize: number, search?: string) {
-    // The current CMS exposes untagged project translations in Spanish only.
-    if (lang !== SPANISH) {
-        return { data: [], meta: { pagination: { page, pageSize, pageCount: 0, total: 0 } } };
-    }
-
-    const { result, origin } = await queryProjectPage(page, pageSize, search);
+export async function listProjects(lang: ContentLanguage, page: number, pageSize: number, search?: string) {
+    const { result, origin } = await queryProjectPage(lang, page, pageSize, search);
 
     const data = result.data.map((project): ProjectCard => ({
         documentId: project.documentId,
@@ -71,18 +67,14 @@ export async function listProjects(lang: string, page: number, pageSize: number,
         isFeatured: project.isFeatured,
         requireLegalAdvice: project.requireLegalAdvice,
         ...normalizeMedia(project, origin),
-        ...selectTranslation(project).identity,
+        ...selectTranslation(project, lang).identity,
     }));
     return { data, meta: result.meta };
 }
 
-export async function findProject(lang: string, slug?: string): Promise<LocalizedProjectModel | null> {
-    if (lang !== SPANISH) {
-        return null;
-    }
-
+export async function findProject(lang: ContentLanguage, slug?: string): Promise<LocalizedProjectModel | null> {
     const criteria = slug ? { slug: { $eq: slug } } : { isFeatured: { $eq: true } };
-    const { projects, origin } = await queryProjectDetail(criteria);
+    const { projects, origin } = await queryProjectDetail(lang, criteria);
     const [project] = projects;
     if (!project) {
         return null;
@@ -92,7 +84,7 @@ export async function findProject(lang: string, slug?: string): Promise<Localize
         throw new Error("Unexpected project selection");
     }
 
-    const { translation, identity } = selectTranslation(project);
+    const { translation, identity } = selectTranslation(project, lang);
     const { translations, ...parent } = project;
 
     return {

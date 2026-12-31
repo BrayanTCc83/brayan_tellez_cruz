@@ -1,8 +1,7 @@
 ---
 import User from "/assets/icons/User.svg?raw";
-import Blog from "/assets/icons/Blog.svg?raw";
-import Project from "/assets/icons/Project.svg?raw";
-import Learn from "/assets/icons/Learn.svg?raw";
+import NavigationIcon from "../frontend/common/components/NavigationIcon.astro";
+import { getCatalogLabels } from "../frontend/common/models/catalogLabels";
 
 import { CHINESE, ENGLISH, SPANISH } from "../utils/langs";
 
@@ -30,7 +29,11 @@ const options = {
         learn: "跟我一起学习"
     }
 };
-const elems = (options as any)[lang ? lang: SPANISH];
+const language = lang === ENGLISH ? ENGLISH : lang === CHINESE ? CHINESE : SPANISH;
+const elems = options[language];
+const reviews = getCatalogLabels(language).reviews;
+const reviewsPath = `/${language}/reviews`;
+const inReviews = Astro.url.pathname === reviewsPath || Astro.url.pathname.startsWith(`${reviewsPath}/`);
 ---
 <nav class="header-navigation" role="navigation" aria-label="Menú principal" aria-labelledby="main-navigation-label">
   <h2 id="main-navigation-label" class="visually-hidden">Menú principal</h2>
@@ -43,19 +46,25 @@ const elems = (options as any)[lang ? lang: SPANISH];
     </li>
     <li>
       <a href={`/${lang ? lang : SPANISH}/projects`} aria-label="Link Projects">
-        <Fragment set:html={Project}/>
+        <NavigationIcon section="projects" />
         <span>{elems.projects}</span>
       </a>
     </li>
     <li>
       <a href={`/${lang ? lang : SPANISH}/articles`} aria-label="Link Blogs">
-        <Fragment set:html={Blog}/>
+        <NavigationIcon section="articles" />
         <span>{elems.blogs}</span>
       </a>
     </li>
     <li>
+      <a href={reviewsPath} aria-label={reviews} aria-current={inReviews ? "page" : undefined} class:list={{ current: inReviews }}>
+        <NavigationIcon section="reviews" />
+        <span>{reviews}</span>
+      </a>
+    </li>
+    <li>
       <a href={`/${lang ? lang : SPANISH}/learn`} aria-label="Link Learn">
-        <Fragment set:html={Learn}/>
+        <NavigationIcon section="learn" />
         <span>{elems.learn}</span>
       </a>
     </li>
@@ -69,3 +78,21 @@ const elems = (options as any)[lang ? lang: SPANISH];
         : anchors.find(a => a.href.includes(currentUrl))
     )?.classList.add('current');
 </script>
+<style>
+    .header-navigation > ul > li {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .header-navigation > ul > li > a {
+        width: 100%;
+        padding-inline: clamp(2px, 1vw, 10px);
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .header-navigation > ul > li > a:focus-visible {
+        outline: 2px solid var(--third-color);
+        outline-offset: -2px;
+    }
+</style>

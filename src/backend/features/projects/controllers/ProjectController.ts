@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
+import { searchText } from "../../../../common/validations/contentSchemas";
 import { SPANISH } from "../../../../utils/langs";
 import { findProject, listProjects, toLegacyProject } from "../services/ProjectService";
 import { projectLanguage, projectPage, projectPageSize, projectSlug } from "../validations/projectSchemas";
@@ -27,7 +28,7 @@ const listParams = z.object({
     lang: projectLanguage,
     page: projectPage,
     pageSize: projectPage.max(100),
-    search: z.string().min(1).max(50).regex(/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 ]+$/).optional(),
+    search: searchText.optional(),
 });
 
 export const getProjects = projectController(async ({ params, url }) => {

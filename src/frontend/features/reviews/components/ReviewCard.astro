@@ -1,0 +1,25 @@
+---
+import type { ReviewSummaryModel } from "../../../../common/models/ReviewModel";
+import { getCatalogLabels } from "../../../common/models/catalogLabels";
+import BookCover from "../../books/components/BookCover.astro";
+import ReviewRating from "./ReviewRating.astro";
+
+interface Props {
+    review: ReviewSummaryModel;
+    lang: string;
+}
+
+const { review, lang } = Astro.props;
+const labels = getCatalogLabels(lang);
+---
+<article class="container catalog-card">
+    <BookCover book={review.book} />
+    <div>
+        <h2>{review.title}</h2>
+        <p><strong>{review.book.title}</strong>{review.book.authors.length > 0 && ` · ${review.book.authors.map(author => author.name).join(", ")}`}</p>
+        <p>{review.description}</p>
+        {review.rating !== null && <ReviewRating rating={review.rating} lang={lang} />}
+        {review.containsSpoilers && <p>{labels.spoilers}</p>}
+    </div>
+    <a href={`/${lang}/reviews/${review.slug}`} aria-label={review.title}></a>
+</article>

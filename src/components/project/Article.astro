@@ -22,7 +22,7 @@ const { id, name, date, description, technologies, translation }: IProject & { t
     },
     ...Astro.props
 };
-const images = (await GetProjectImages({ id })).splice(-3);
+const images = (await GetProjectImages({ id, lang })).splice(-3);
 ---
 <article class="project-card container">
     <div class="images-container">

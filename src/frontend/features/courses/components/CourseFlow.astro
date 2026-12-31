@@ -1,0 +1,213 @@
+---
+import type { LocalizedCourseModel } from "../../../../common/models/CourseModel";
+import { buildCourseGraph, nodeHeight, nodeWidth } from "../models/courseGraph";
+import { getCourseLabels } from "../models/courseLabels";
+
+interface Props {
+    course: LocalizedCourseModel;
+    lang: string;
+}
+
+const { course, lang } = Astro.props;
+const labels = getCourseLabels(lang);
+const graph = buildCourseGraph(course, `/${lang}/learn/${course.slug}`);
+---
+<section class="course-flow" aria-labelledby="course-flow-title">
+    <h2 id="course-flow-title">{labels.flow}</h2>
+    <div class="graph-viewport" role="region" aria-labelledby="course-flow-title" tabindex="0">
+        <div class="graph-stage" style={`width:${graph.width}px;height:${graph.height}px;--node-width:${nodeWidth}px;--node-height:${nodeHeight}px`}>
+            <svg aria-hidden="true" width={graph.width} height={graph.height} viewBox={`0 0 ${graph.width} ${graph.height}`}>
+                <defs>
+                    <marker id="course-next-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                        <path d="M 1 1 L 7 4 L 1 7" fill="none" stroke="var(--third-color)" stroke-width="1.5" />
+                    </marker>
+                </defs>
+                {graph.connections.map(edge => (
+                    <path
+                        class:list={["graph-edge", { "graph-next": edge.isNext }]}
+                        data-from={edge.from}
+                        data-to={edge.to}
+                        d={edge.path}
+                        marker-end={edge.isNext ? "url(#course-next-arrow)" : undefined}
+                    />
+                ))}
+            </svg>
+            <ul class="graph-nodes">
+                {graph.nodes.map(node => {
+                    const tooltip = `course-graph-${node.id}-description`;
+                    return (
+                        <li class:list={["graph-node", `graph-${node.kind}`]} style={`left:${node.x}px;top:${node.y}px`}>
+                            <a href={node.href} aria-describedby={node.description ? tooltip : undefined}>{node.title}</a>
+                            {node.description && (
+                                <Fragment>
+                                    <button
+                                        type="button"
+                                        aria-label={`${labels.nodeDescription}: ${node.title}`}
+                                        aria-controls={tooltip}
+                                        aria-expanded="false"
+                                        data-graph-description
+                                    >i</button>
+                                    <span id={tooltip} class="graph-tooltip">{node.description}</span>
+                                </Fragment>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    </div>
+</section>
+
+<script>
+    for (const control of document.querySelectorAll<HTMLButtonElement>("[data-graph-description]")) {
+        const node = control.parentElement;
+        control.addEventListener("click", () => {
+            node?.removeAttribute("data-description-dismissed");
+            control.setAttribute("aria-expanded", String(control.getAttribute("aria-expanded") !== "true"));
+        });
+        node?.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                control.setAttribute("aria-expanded", "false");
+                node.setAttribute("data-description-dismissed", "");
+            }
+        });
+        node?.addEventListener("pointerleave", () => node.removeAttribute("data-description-dismissed"));
+        node?.addEventListener("focusout", event => {
+            if (!(event.relatedTarget instanceof Node) || !node.contains(event.relatedTarget)) {
+                node.removeAttribute("data-description-dismissed");
+                control.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
+</script>
+
+<style>
+    .course-flow {
+        display: grid;
+        gap: 1rem;
+        min-width: 0;
+    }
+
+    .graph-viewport {
+        height: 360px;
+        min-width: 0;
+        max-width: 100%;
+        overflow: auto;
+        border: 1px solid var(--second-color);
+        border-radius: 10px;
+        background: var(--shadow-color);
+    }
+
+    .graph-stage {
+        position: relative;
+    }
+
+    svg,
+    .graph-nodes {
+        position: absolute;
+        inset: 0;
+    }
+
+    svg {
+        pointer-events: none;
+    }
+
+    .graph-edge {
+        fill: none;
+        stroke: var(--second-color);
+        stroke-width: 2px;
+    }
+
+    .graph-next {
+        stroke: var(--third-color);
+    }
+
+    .graph-nodes {
+        list-style: none;
+        padding: 0;
+    }
+
+    .graph-node {
+        position: absolute;
+        display: flex;
+        align-items: stretch;
+        width: var(--node-width);
+        height: var(--node-height);
+        border: 1px solid var(--second-color);
+        border-radius: 10px;
+        background: var(--background-color);
+    }
+
+    .graph-course,
+    .graph-module {
+        border-width: 2px;
+    }
+
+    .graph-course {
+        border-color: var(--third-color);
+    }
+
+    .graph-node:hover,
+    .graph-node:focus-within,
+    .graph-node:has(button[aria-expanded="true"]) {
+        z-index: 1;
+        border-color: var(--third-color);
+    }
+
+    .graph-node > a {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        padding: 0.45rem 0.6rem;
+        line-height: 1.2;
+        overflow: auto;
+        overflow-wrap: anywhere;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .graph-node button {
+        align-self: center;
+        flex: 0 0 36px;
+        min-height: 44px;
+        border: 0;
+        background: transparent;
+        color: var(--third-color);
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .graph-tooltip {
+        display: none;
+        position: absolute;
+        top: 100%;
+        inset-inline-start: 0;
+        width: 100%;
+        max-height: 116px;
+        overflow: auto;
+        padding: 0.5rem 0.6rem;
+        border: 1px solid var(--second-color);
+        border-radius: 8px;
+        background: var(--background-color);
+        font-size: 0.875rem;
+        line-height: 1.35;
+    }
+
+    .graph-node:not([data-description-dismissed]):has(a:focus-visible) .graph-tooltip,
+    .graph-node button[aria-expanded="true"] + .graph-tooltip {
+        display: block;
+    }
+
+    @media (hover: hover) {
+        .graph-node:not([data-description-dismissed]):hover .graph-tooltip {
+            display: block;
+        }
+    }
+
+    .graph-viewport:focus-visible,
+    .graph-node :focus-visible {
+        outline: 2px solid var(--third-color);
+        outline-offset: -2px;
+    }
+</style>

@@ -1,18 +1,21 @@
 ---
+import ErrorPage from "../../../frontend/errors/ErrorPage.astro";
+import { getPageErrorStatus } from "../../../frontend/common/services/PageRequestError";
 import Template from "../../../template/Template.astro";
 import Breadcrumb from "../../../components/Breadcrumb.astro";
 import LanguageController from "../../../components/LanguageController.astro";
 import RichContent from "../../../frontend/common/components/RichContent.astro";
 import { getArticleLabels } from "../../../frontend/features/articles/models/articleLabels";
-import { ArticleRequestError, getArticle } from "../../../frontend/features/articles/services/ArticleService";
+import { getArticle } from "../../../frontend/features/articles/services/ArticleService";
 
 const { lang = "es", slug } = Astro.params;
 const labels = getArticleLabels(lang);
+let errorStatus: number | undefined;
 let article: Awaited<ReturnType<typeof getArticle>> | undefined;
 try {
     article = await getArticle(Astro.url, lang, slug);
 } catch (error) {
-    Astro.response.status = error instanceof ArticleRequestError ? error.status : 502;
+    errorStatus = getPageErrorStatus(error);
 }
 
 const detail = labels.blog_post;
@@ -34,10 +37,10 @@ const seo = article && {
     canonical: { url: canonical },
 };
 ---
-<Template includes={["lang-buttons", "blogpost"]} lang={lang} title={`Brayan Téllez | ${title}`} notifications={true} seo={seo}>
-    <Breadcrumb routes={routes} />
-    <LanguageController lang={lang} />
-    {article ? (
+{!article ? <ErrorPage status={errorStatus} lang={lang} section="articles" /> : (
+    <Template includes={["lang-buttons", "blogpost"]} lang={lang} title={`Brayan Téllez | ${title}`} notifications={true} seo={seo}>
+        <Breadcrumb routes={routes} />
+        <LanguageController lang={lang} />
         <article id="main" class="article-detail" itemscope itemtype="https://schema.org/BlogPosting">
             <h1 itemprop="headline">{article.title}</h1>
             <h2 itemprop="description">{article.description}</h2>
@@ -50,13 +53,8 @@ const seo = article && {
             {article.cover && <img src={article.cover.url} alt={article.cover.alternativeText ?? ""} class="poster" width={article.cover.width ?? undefined} height={article.cover.height ?? undefined} itemprop="image" />}
             <main itemprop="articleBody"><RichContent content={article.content} editorialFigures /></main>
         </article>
-    ) : (
-        <main id="main" class="article-detail">
-            <h1>{Astro.response.status === 404 ? labels.missing : labels.failed}</h1>
-            <a href={`/${lang}/articles`}>{labels.blogs.title}</a>
-        </main>
-    )}
-</Template>
+    </Template>
+)}
 
 <style>
     #main.article-detail {

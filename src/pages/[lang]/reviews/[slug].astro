@@ -1,0 +1,54 @@
+---
+import ErrorPage from "../../../frontend/errors/ErrorPage.astro";
+import { getPageErrorStatus } from "../../../frontend/common/services/PageRequestError";
+import CatalogLayout from "../../../frontend/common/components/CatalogLayout.astro";
+import RichContent from "../../../frontend/common/components/RichContent.astro";
+import { getCatalogLabels } from "../../../frontend/common/models/catalogLabels";
+import BookCover from "../../../frontend/features/books/components/BookCover.astro";
+import BookMetadata from "../../../frontend/features/books/components/BookMetadata.astro";
+import ReviewRating from "../../../frontend/features/reviews/components/ReviewRating.astro";
+import { getReview } from "../../../frontend/features/reviews/services/ReviewService";
+
+const { lang = "es", slug } = Astro.params;
+const labels = getCatalogLabels(lang);
+let errorStatus: number | undefined;
+let review: Awaited<ReturnType<typeof getReview>> | undefined;
+try {
+    review = await getReview(Astro.url, lang, slug);
+} catch (error) {
+    errorStatus = getPageErrorStatus(error);
+}
+---
+{!review ? <ErrorPage status={errorStatus} lang={lang} section="reviews" /> : (
+    <CatalogLayout
+        lang={lang}
+        section="reviews"
+        detail
+        title={review?.title}
+        description={review?.seo?.description ?? review?.description}
+        image={review?.seo?.image?.url ?? review?.book.cover?.url}
+        keywords={review?.seo?.keywords}
+    >
+        <main id="main" class="catalog-detail">
+            <article>
+                <h1>{review.title}</h1>
+                <p>{review.description}</p>
+                <section aria-labelledby="review-book">
+                    <h2 id="review-book"><a href={`/${lang}/books/${review.book.slug}`}>{review.book.title}</a></h2>
+                    <div class="catalog-book">
+                        <BookCover book={review.book} priority />
+                        <BookMetadata book={review.book} lang={lang} />
+                    </div>
+                </section>
+                {review.rating !== null && <p><ReviewRating rating={review.rating} lang={lang} /></p>}
+                {review.readingDate && <p>{labels.readingDate}: <time datetime={review.readingDate}>{review.readingDate}</time></p>}
+                {review.containsSpoilers ? (
+                    <details class="review-spoilers">
+                        <summary>{labels.spoilers} {labels.read}</summary>
+                        <RichContent content={review.content} editorialFigures />
+                    </details>
+                ) : <RichContent content={review.content} editorialFigures />}
+            </article>
+        </main>
+    </CatalogLayout>
+)}

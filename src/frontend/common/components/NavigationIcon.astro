@@ -1,0 +1,22 @@
+---
+import Blog from "/assets/icons/Blog.svg?raw";
+import Learn from "/assets/icons/Learn.svg?raw";
+import OpenBook from "/assets/icons/OpenBook.svg?raw";
+import Project from "/assets/icons/Project.svg?raw";
+
+const icons = {
+    articles: Blog,
+    learn: Learn,
+    projects: Project,
+    reviews: OpenBook,
+};
+
+interface Props {
+    section: keyof typeof icons;
+}
+
+const { section } = Astro.props;
+const source = icons[section];
+const svg = source.slice(source.indexOf("<svg")).replace(' id="Icons"', "");
+---
+<Fragment set:html={svg} />

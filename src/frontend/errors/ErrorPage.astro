@@ -1,0 +1,105 @@
+---
+import Template from "../../template/Template.astro";
+import { getErrorLanguage, getErrorMessages } from "./errorMessages";
+
+interface Props {
+    status?: number;
+    lang?: string;
+    section?: "articles" | "projects" | "books" | "reviews" | "learn";
+    paginated?: boolean;
+}
+
+const { status = 502, lang: requestedLanguage, section, paginated } = Astro.props;
+const lang = getErrorLanguage(requestedLanguage ?? Astro.url.pathname.split("/")[1]);
+const missingPage = status === 404 && paginated === true && requestedLanguage === lang;
+const labels = getErrorMessages(lang, status, missingPage);
+const retry = status >= 500 || status === 429;
+const home = `/${lang}/`;
+const back = section ? new URL(`/${lang}/${section}`, Astro.url) : undefined;
+
+if (back && missingPage) {
+    for (const key of ["search", "pageSize"]) {
+        const value = Astro.url.searchParams.get(key);
+        if (value !== null) {
+            back.searchParams.set(key, value);
+        }
+    }
+}
+
+Astro.response.status = status;
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+<Template lang={lang} title={`Brayan Téllez | ${labels.title}`} noIndex>
+    <main class="error-page">
+        <section class="container error-card" aria-labelledby="error-title">
+            <p class="error-code">{status}</p>
+            <h1 id="error-title">{labels.title}</h1>
+            <p>{labels.description}</p>
+            <div class="error-actions">
+                {retry && <a class="primary" href={Astro.url.search || "?"}>{labels.retry}</a>}
+                {back && <a class:list={{ primary: !retry }} href={back.pathname + back.search}>{missingPage ? labels.first : labels.back}</a>}
+                <a class:list={{ primary: !back && !retry }} href={home}>{labels.home}</a>
+            </div>
+        </section>
+    </main>
+</Template>
+
+<style>
+    :global(body:has(.error-page)) {
+        width: min(100%, 1440px);
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "n" "error";
+        padding: clamp(0.5rem, 3vw, 1.5rem);
+    }
+
+    .error-page {
+        grid-area: error;
+        display: grid;
+        place-items: center;
+        min-height: 60vh;
+        min-width: 0;
+    }
+
+    .error-card {
+        width: min(100%, 38rem);
+        gap: 1rem;
+        padding: clamp(1rem, 5vw, 2.5rem);
+        overflow-wrap: anywhere;
+    }
+
+    .error-code {
+        color: var(--third-color);
+        font-weight: bold;
+    }
+
+    h1 {
+        font-size: clamp(1.5rem, 5vw, 2.25rem);
+    }
+
+    .error-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .error-actions a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--second-color);
+        border-radius: 8px;
+        text-decoration: none;
+    }
+
+    .error-actions .primary,
+    .error-actions a:hover {
+        color: #fff;
+        background: var(--main-color);
+    }
+
+    .error-actions a:focus-visible {
+        outline: 2px solid var(--third-color);
+        outline-offset: 3px;
+    }
+</style>

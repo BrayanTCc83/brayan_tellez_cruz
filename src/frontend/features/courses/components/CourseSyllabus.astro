@@ -1,0 +1,35 @@
+---
+import type { CourseModuleIndexModel } from "../../../../common/models/CourseIndexModel";
+import { getCourseLabels } from "../models/courseLabels";
+
+interface Props {
+    index: CourseModuleIndexModel[];
+    lang: string;
+    slug: string;
+    current?: string;
+}
+
+const { index, lang, slug, current } = Astro.props;
+const labels = getCourseLabels(lang);
+const url = `/${lang}/learn/${slug}`;
+---
+<aside id="syllabus" class="container course-syllabus">
+    <nav aria-labelledby="syllabus-title">
+        <h2 id="syllabus-title">{labels.syllabus}</h2>
+        <a href={url} aria-current={current ? undefined : "page"}>{labels.overview}</a>
+        {index.map(module => (
+            <section id={`module-${module.slug}`} tabindex="-1">
+                <h3>{module.title}</h3>
+                <ol>
+                    {module.lessons.map(lesson => (
+                        <li>
+                            <a href={`${url}/${lesson.slug}`} aria-current={current === lesson.slug ? "page" : undefined}>
+                                {lesson.title}
+                            </a>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+        ))}
+    </nav>
+</aside>

@@ -4,11 +4,12 @@ import { SPANISH, ENGLISH } from "../utils/langs";
 
 import NotificationButton from "../components/react/NotificationButton";
 
-const { lang, includes, title, notifications } = { 
+const { lang, includes, title, notifications, noIndex } = {
 	title: '',
 	includes: [],
 	lang: SPANISH,
 	notifications: false,
+	noIndex: false,
 	...Astro.props
 };
 
@@ -20,7 +21,7 @@ const seo = Astro.props.seo;
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<meta name="robots" content="index, follow">
+		<meta name="robots" content={noIndex ? "noindex, follow" : "index, follow"}>
 		
 		<meta name="google-adsense-account" content="ca-pub-1637045513206697">
 

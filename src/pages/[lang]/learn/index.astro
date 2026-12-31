@@ -1,42 +1,31 @@
 ---
-import Template from "../../../template/Template.astro";
-import Article from "../../../components/learn/Article.astro";
-import Breadcrumb from "../../../components/Breadcrumb.astro";
-import LanguageController from "../../../components/LanguageController.astro";
+import EmptyListing from "../../../frontend/common/components/EmptyListing.astro";
+import ErrorPage from "../../../frontend/errors/ErrorPage.astro";
+import { getPageErrorStatus } from "../../../frontend/common/services/PageRequestError";
+import CatalogPagination from "../../../frontend/common/components/CatalogPagination.astro";
+import CourseCard from "../../../frontend/features/courses/components/CourseCard.astro";
+import CourseLayout from "../../../frontend/features/courses/components/CourseLayout.astro";
+import { getCourseLabels } from "../../../frontend/features/courses/models/courseLabels";
+import { getCourses } from "../../../frontend/features/courses/services/CourseService";
 
-import LearnES from "../../../data/es/translation.json";
-import LearnEN from "../../../data/en/translation.json";
-import LearnCH from "../../../data/zh/translation.json";
-
-import { GetAllLearn } from "../../../api/learn";
-
-import type { ILearnAbstract } from "../../../interface/Learn.ts";
-import type { ILearnTranslation } from "../../../interface/AppLangs";
-import { CHINESE, ENGLISH, SPANISH } from "../../../utils/langs";
-
-export async function getStaticPaths() {
-  return [
-    { params: { lang: SPANISH } },
-    { params: { lang: ENGLISH } },
-    { params: { lang: CHINESE } },
-  ];
+const { lang = "es" } = Astro.params;
+const labels = getCourseLabels(lang);
+let errorStatus: number | undefined;
+let result: Awaited<ReturnType<typeof getCourses>> | undefined;
+try {
+    result = await getCourses(Astro.url, lang);
+} catch (error) {
+    errorStatus = getPageErrorStatus(error);
 }
-
-const { lang } = Astro.params;
-const articulos: ILearnAbstract[] = await GetAllLearn({ lang });
-
-const translate: ILearnTranslation = lang === SPANISH ? LearnES.learn : lang === ENGLISH ? LearnEN.learn : LearnCH.learn;
-const routes = [
-  { text: 'Brayan Téllez', href: `/${lang}/` },
-  { text: translate.title, href: `/${lang}/learn` }
-];
 ---
-<Template includes={['learn', 'lang-buttons']} lang={lang} title={`Brayan Téllez | ${translate.title}`} notifications={true}>
-    <LanguageController lang={lang}/>
-    <Breadcrumb routes={routes}/>
-    <section id="main">
-      {
-        articulos.map( articulo => <Article {...articulo} translate={translate}/> )
-      }
-    </section>
-</Template>
+{!result ? <ErrorPage status={errorStatus} lang={lang} section="learn" paginated={Number(Astro.url.searchParams.get("page")) > 1} /> : (
+    <CourseLayout lang={lang}>
+        <main class="course-list">
+            <h1>{labels.title}</h1>
+            {result.data.length > 0
+                    ? result.data.map(course => <CourseCard course={course} lang={lang} />)
+                    : <EmptyListing section="learn" message={labels.empty} />}
+            <CatalogPagination pagination={result.meta.pagination} lang={lang} label={labels.title} />
+        </main>
+    </CourseLayout>
+)}

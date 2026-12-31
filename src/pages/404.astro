@@ -1,0 +1,8 @@
+---
+import ErrorPage from "../frontend/errors/ErrorPage.astro";
+
+if (Astro.url.pathname.startsWith("/api/")) {
+    return Response.json({ error: "Endpoint not found." }, { status: 404, headers: { "Cache-Control": "no-store" } });
+}
+---
+<ErrorPage status={404} />

@@ -1,0 +1,86 @@
+---
+import type { LocalizedProfileViewModel } from "../../../../common/models/ProfileModel";
+import { getProfileLabels } from "../models/profileLabels";
+
+interface Props {
+    hobbies: LocalizedProfileViewModel["hobbies"];
+    lang: string;
+}
+
+const { hobbies, lang } = Astro.props;
+const labels = getProfileLabels(lang);
+---
+{hobbies.length > 0 && (
+    <section class="hobbies container" aria-labelledby="hobbies-section-title">
+        <h2 id="hobbies-section-title">{labels.hobbies}</h2>
+        <ul class="video-container">
+            {hobbies.map(hobby => {
+                const Card = hobby.key === "reading" ? "a" : "div";
+                const href = hobby.key === "reading" ? `/${lang}/books` : undefined;
+                return (
+                    <li class="video">
+                        <Card
+                            class:list={["hobby-card", { "hobby-with-image": hobby.image }]}
+                            href={href}
+                            aria-label={href ? labels.books : undefined}
+                            aria-describedby={href ? `hobby-description-${hobby.id}` : undefined}
+                        >
+                            {hobby.image && <img src={hobby.image.url} alt={hobby.image.alternativeText ?? ""} loading="lazy" />}
+                            <span class="hobby-caption" id={`hobby-description-${hobby.id}`}>{hobby.title}</span>
+                        </Card>
+                    </li>
+                );
+            })}
+        </ul>
+    </section>
+)}
+
+<style>
+    .video > .hobby-card {
+        display: grid;
+        aspect-ratio: auto;
+        line-height: 1.4;
+    }
+
+    .video > .hobby-card::before {
+        content: none;
+    }
+
+    .hobby-card > img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+    }
+
+    .hobby-caption {
+        padding: 0.75rem;
+        overflow-wrap: anywhere;
+        background: var(--shadow-color-dark-deep);
+        font-size: 0.8em;
+        line-height: 1em;
+        font-weight: bold;
+    }
+
+    .hobby-card:focus-visible {
+        outline: 2px solid var(--third-color);
+        outline-offset: -2px;
+    }
+
+    @media (hover: hover) {
+        .hobby-with-image .hobby-caption {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            overflow: auto;
+            opacity: 0;
+        }
+
+        .hobby-card:hover .hobby-caption,
+        .hobby-card:focus-visible .hobby-caption {
+            opacity: 1;
+        }
+    }
+</style>

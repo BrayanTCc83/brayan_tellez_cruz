@@ -35,6 +35,7 @@ section#main {
     }
 
     & > footer {
+        max-height: 80px;
         grid-area: f;
         display: flex;
         flex-wrap: wrap;

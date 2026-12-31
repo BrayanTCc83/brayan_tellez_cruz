@@ -33,8 +33,9 @@ export const MainProject = async ({ lang }: ILangSupport): Promise<IProject> => 
         }) as unknown as IProject);
 }
 
-export const MainProjectImages = async (): Promise<string[]> => {
-    return fetch(`${Config.HOST_URL}/api/mainproject/images`)
+export const MainProjectImages = async (params?: ILangSupport): Promise<string[]> => {
+    const query = params ? `?lang=${encodeURIComponent(params.lang)}` : "";
+    return fetch(`${Config.HOST_URL}/api/mainproject/images${query}`)
         .then( res => res.ok ? res.json() : {error: res.statusText} )
         .catch( _ => []);
 }

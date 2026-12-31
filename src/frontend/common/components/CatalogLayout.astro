@@ -1,0 +1,40 @@
+---
+import "../styles/catalog.css";
+import Template from "../../../template/Template.astro";
+import Breadcrumb from "../../../components/Breadcrumb.astro";
+import LanguageController from "../../../components/LanguageController.astro";
+import { getCatalogLabels } from "../models/catalogLabels";
+
+interface Props {
+    lang: string;
+    section: "books" | "reviews";
+    detail?: boolean;
+    title?: string;
+    description?: string;
+    image?: string;
+    keywords?: string[];
+}
+
+const { lang, section, detail, title, description, image, keywords = [] } = Astro.props;
+const labels = getCatalogLabels(lang);
+const heading = title ?? labels[section];
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const seo = description !== undefined ? {
+    title: heading,
+    description,
+    keywords,
+    og: { title: heading, description, image, type: section === "reviews" ? "article" : "book", url: canonical },
+    twitter: { title: heading, description, image },
+    canonical: { url: canonical },
+} : undefined;
+const routes = [
+    { text: "Brayan Téllez", href: "/" },
+    { text: labels[section], href: `/${lang}/${section}` },
+    ...(title ? [{ text: title, href: Astro.url.pathname }] : []),
+];
+---
+<Template lang={lang} title={`Brayan Téllez | ${heading}`} includes={detail ? ["blogpost", "lang-buttons"] : ["blogs", "article", "lang-buttons"]} seo={seo}>
+    <Breadcrumb routes={routes} />
+    <LanguageController lang={lang} />
+    <slot />
+</Template>

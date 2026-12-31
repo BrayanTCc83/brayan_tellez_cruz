@@ -1,5 +1,6 @@
 ---
 import Icon from "/assets/logotipe/icon_bpp_colour.svg?raw";
+import { routeLanguageCode } from "../../../../common/validations/contentSchemas";
 import type { LocalizedProjectModel } from "../../../../common/models/ProjectModel";
 import { getProjectLabels } from "../models/projectLabels";
 import RichContent from "../../../common/components/RichContent.astro";
@@ -11,7 +12,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const labels = getProjectLabels(project.language.code);
+const labels = getProjectLabels(routeLanguageCode(project.language.code));
 const translate = labels.project_details;
 const gallery = project.images.length ? project.images : project.cover ? [project.cover] : [];
 const [firstImage] = gallery;

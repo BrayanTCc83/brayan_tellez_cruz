@@ -1,0 +1,31 @@
+---
+import EmptyListing from "../../../frontend/common/components/EmptyListing.astro";
+import ErrorPage from "../../../frontend/errors/ErrorPage.astro";
+import { getPageErrorStatus } from "../../../frontend/common/services/PageRequestError";
+import CatalogLayout from "../../../frontend/common/components/CatalogLayout.astro";
+import CatalogPagination from "../../../frontend/common/components/CatalogPagination.astro";
+import { getCatalogLabels } from "../../../frontend/common/models/catalogLabels";
+import ReviewCard from "../../../frontend/features/reviews/components/ReviewCard.astro";
+import { getReviews } from "../../../frontend/features/reviews/services/ReviewService";
+
+const { lang = "es" } = Astro.params;
+const labels = getCatalogLabels(lang);
+let errorStatus: number | undefined;
+let result: Awaited<ReturnType<typeof getReviews>> | undefined;
+try {
+    result = await getReviews(Astro.url, lang);
+} catch (error) {
+    errorStatus = getPageErrorStatus(error);
+}
+---
+{!result ? <ErrorPage status={errorStatus} lang={lang} section="reviews" paginated={Number(Astro.url.searchParams.get("page")) > 1} /> : (
+    <CatalogLayout lang={lang} section="reviews">
+        <section id="main" class="catalog-list">
+            <h1>{labels.reviews}</h1>
+            {result.data.length > 0
+                    ? result.data.map(review => <ReviewCard review={review} lang={lang} />)
+                    : <EmptyListing section="reviews" message={labels.emptyReviews} />}
+            <CatalogPagination pagination={result.meta.pagination} lang={lang} label={labels.reviews} />
+        </section>
+    </CatalogLayout>
+)}

@@ -1,18 +1,11 @@
 import { z } from "zod";
-import { content, dateTime, documentFields, media, pagination, seo, slug, text } from "./contentSchemas";
+import { content, dateTime, documentFields, language, media, pagination, seo, slug, text } from "./contentSchemas";
 
-export const articleLanguage = z.object({
-    ...documentFields,
-    code: text.min(1),
-    name: text,
-    nativeName: text,
-    isEnabled: z.boolean(),
-});
 export const articleTranslationFields = z.object({
     title: text.min(1),
     description: text,
     readingTime: z.number().int().min(1),
-    language: articleLanguage,
+    language,
 });
 export const articleFields = z.object({
     ...documentFields,
@@ -38,6 +31,4 @@ export const articlePage = z.object({
     meta: z.object({ pagination }),
 });
 
-export function articleRouteLanguage(code: string): string {
-    return code.toLowerCase().split("-")[0];
-}
+export { routeLanguageCode as articleRouteLanguage } from "./contentSchemas";

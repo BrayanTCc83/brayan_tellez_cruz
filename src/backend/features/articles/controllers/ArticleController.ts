@@ -1,13 +1,13 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
-import { contentLanguage, page, slug } from "../../../../common/validations/contentSchemas";
+import { contentLanguage, page, searchText, slug } from "../../../../common/validations/contentSchemas";
 import { findArticle, listArticles } from "../services/ArticleService";
 
 const listInput = z.object({
     lang: contentLanguage,
     page,
     pageSize: page.max(100),
-    search: z.string().min(1).max(50).regex(/^[\p{L}\p{N} ]+$/u).optional(),
+    search: searchText.optional(),
 });
 const detailInput = z.object({ lang: contentLanguage, slug });
 

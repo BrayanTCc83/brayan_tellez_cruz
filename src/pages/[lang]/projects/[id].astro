@@ -1,4 +1,6 @@
 ---
+import ErrorPage from "../../../frontend/errors/ErrorPage.astro";
+import { getPageErrorStatus } from "../../../frontend/common/services/PageRequestError";
 import LinkedIn from "/assets/icons/LinkedIn.svg?raw";
 import YouTube from "/assets/icons/Youtube.svg?raw";
 import GitHub from "/assets/icons/GitHub.svg?raw";
@@ -8,15 +10,16 @@ import LanguageController from "../../../components/LanguageController.astro";
 import type { LocalizedProjectModel } from "../../../common/models/ProjectModel";
 import ProjectView from "../../../frontend/features/projects/views/ProjectView.astro";
 import { getProjectLabels } from "../../../frontend/features/projects/models/projectLabels";
-import { GetProject, ProjectRequestError } from "../../../frontend/features/projects/services/ProjectService";
+import { GetProject } from "../../../frontend/features/projects/services/ProjectService";
 
 const { lang, id } = Astro.params;
 const labels = getProjectLabels(lang);
+let errorStatus: number | undefined;
 let project: LocalizedProjectModel | undefined;
 try {
     project = await GetProject(Astro.url.origin, lang, id);
 } catch (error) {
-    Astro.response.status = error instanceof ProjectRequestError ? error.status : 502;
+    errorStatus = getPageErrorStatus(error);
 }
 
 const routes = [
@@ -37,21 +40,18 @@ const seo = project ? {
     canonical: { url: canonical.href },
 } : undefined;
 ---
-<Template includes={["carousel", "project", "lang-buttons", "blogpost"]} lang={lang} title={`Brayan Téllez | ${title}`} seo={seo}>
-    <Breadcrumb routes={routes} />
-    <LanguageController lang={lang} />
-    {project ? <ProjectView project={project} /> : (
-        <main id="main">
-            <h1>{Astro.response.status === 404 ? labels.unavailable : labels.failed}</h1>
-            <a href={`/${lang}/projects`}>{labels.projects.title}</a>
-        </main>
-    )}
-    <footer class="data">
-        <p>&copy; {new Date().getFullYear()} Brayan Téllez Cruz</p>
-        <div class="tags">
-            <a itemprop="sameAs" class="tag button-lang linkedin" href="https://www.linkedin.com/in/brayan-t%C3%A9llez-cruz-mx/"><Fragment set:html={LinkedIn} /><span>LinkedIn</span></a>
-            <a itemprop="sameAs" class="tag button-lang youtube" href="https://www.youtube.com/@bpp_mx"><Fragment set:html={YouTube} /><span>YouTube</span></a>
-            <a itemprop="sameAs" class="tag button-lang github" href="https://github.com/BrayanTCc83"><Fragment set:html={GitHub} /><span>GitHub</span></a>
-        </div>
-    </footer>
-</Template>
+{!project ? <ErrorPage status={errorStatus} lang={lang} section="projects" /> : (
+    <Template includes={["carousel", "project", "lang-buttons", "blogpost"]} lang={lang} title={`Brayan Téllez | ${title}`} seo={seo}>
+        <Breadcrumb routes={routes} />
+        <LanguageController lang={lang} />
+        <ProjectView project={project} />
+        <footer class="data">
+            <p>&copy; {new Date().getFullYear()} Brayan Téllez Cruz</p>
+            <div class="tags">
+                <a itemprop="sameAs" class="tag button-lang linkedin" href="https://www.linkedin.com/in/brayan-t%C3%A9llez-cruz-mx/"><Fragment set:html={LinkedIn} /><span>LinkedIn</span></a>
+                <a itemprop="sameAs" class="tag button-lang youtube" href="https://www.youtube.com/@bpp_mx"><Fragment set:html={YouTube} /><span>YouTube</span></a>
+                <a itemprop="sameAs" class="tag button-lang github" href="https://github.com/BrayanTCc83"><Fragment set:html={GitHub} /><span>GitHub</span></a>
+            </div>
+        </footer>
+    </Template>
+)}

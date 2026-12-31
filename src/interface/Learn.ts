@@ -50,7 +50,7 @@ export interface ISection {
     [key: string]: {
         section: string
         content: string
-        extra: Array<IMedia|ICode|ITable>
+        extra?: Array<IMedia|ICode|ITable>
         content_under?: string
     }
 }

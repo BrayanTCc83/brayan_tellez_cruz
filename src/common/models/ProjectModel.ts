@@ -25,9 +25,8 @@ export interface ProjectModel extends StrapiModel {
 
 export interface LocalizedProjectModel extends
     Omit<ProjectModel, "translations" | "cover">,
-    Omit<LocalizedIdentity, "language"> {
+    LocalizedIdentity {
     cover: MediaModel | null;
-    language: Pick<LocalizedIdentity["language"], "code" | "isEnabled">;
     title: string;
     subtitle: string | null;
     description: string;
