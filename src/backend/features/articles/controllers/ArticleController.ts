@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 import { contentLanguage, page, searchText, slug } from "../../../../common/validations/contentSchemas";
+import { withApiErrors } from "../../../common/controllers/ApiErrorController";
 import { findArticle, listArticles } from "../services/ArticleService";
 
 const listInput = z.object({
@@ -12,14 +13,7 @@ const listInput = z.object({
 const detailInput = z.object({ lang: contentLanguage, slug });
 
 function articleController(handler: APIRoute): APIRoute {
-    return async context => {
-        try {
-            return await handler(context);
-        } catch (error) {
-            console.error("Article endpoint failed", error instanceof Error ? error.name : "Unknown error");
-            return Response.json({ error: "Article content is temporarily unavailable." }, { status: 502 });
-        }
-    };
+    return withApiErrors(handler, "Article content is temporarily unavailable.");
 }
 
 export const getArticles = articleController(async ({ params, url }) => {

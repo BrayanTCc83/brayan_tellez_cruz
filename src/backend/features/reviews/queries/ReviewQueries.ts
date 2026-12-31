@@ -1,6 +1,6 @@
 import { translationFilter } from "../../../common/queries/Translation";
 import type { ContentLanguage } from "../../../../common/validations/contentSchemas";
-import { buildGetEndpoint, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
+import { buildGetEndpoint, readStrapiJson, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
 import { bookPopulate } from "../../books/queries/BookQueries";
 import { strapiReviewDetail, strapiReviewPage } from "../validations/ReviewPayload";
 
@@ -11,7 +11,7 @@ async function readReviews(query: StrapiQuery): Promise<unknown> {
     if (!response.ok) {
         throw new Error(`Strapi review request failed with status ${response.status}`);
     }
-    return response.json();
+    return readStrapiJson(response);
 }
 
 export async function queryReviewPage(lang: ContentLanguage, page: number, pageSize: number, search?: string) {

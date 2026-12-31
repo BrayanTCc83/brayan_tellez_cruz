@@ -1,8 +1,8 @@
 import { contentLanguage } from "../../../../common/validations/contentSchemas";
-import { withErrors } from "../../../common/controllers/CatalogController";
+import { withApiErrors } from "../../../common/controllers/ApiErrorController";
 import { getLocalizedProfile } from "../services/ProfileService";
 
-export const getProfile = withErrors(async ({ params }) => {
+export const getProfile = withApiErrors(async ({ params }) => {
     const lang = contentLanguage.safeParse(params.lang);
     if (!lang.success) {
         return Response.json({ error: "Invalid profile language." }, { status: 400 });

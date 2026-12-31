@@ -1,7 +1,7 @@
 import { translationFilter } from "../../../common/queries/Translation";
 import { z } from "zod";
 import type { ContentLanguage } from "../../../../common/validations/contentSchemas";
-import { buildGetEndpoint, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
+import { buildGetEndpoint, readStrapiJson, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
 import { strapiCourseDetail, strapiCourseIndex, strapiCoursePage, strapiLessonDetail } from "../validations/CoursePayload";
 
 const published = { publishedAt: { $notNull: true } };
@@ -49,7 +49,7 @@ async function request(resource: "courses" | "lessons", query: StrapiQuery): Pro
         }
         throw new Error(`Strapi ${resource} request failed with status ${response.status}`);
     }
-    return response.json();
+    return readStrapiJson(response);
 }
 
 async function detail<T>(

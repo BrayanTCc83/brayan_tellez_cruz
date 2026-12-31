@@ -1,17 +1,11 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 import { contentLanguage, page, searchText, slug } from "../../../../common/validations/contentSchemas";
+import { withApiErrors } from "../../../common/controllers/ApiErrorController";
 import { findProject, listProjects, toLegacyProject } from "../services/ProjectService";
 
 function projectController(action: APIRoute): APIRoute {
-    return async context => {
-        try {
-            return await action(context);
-        } catch (error) {
-            console.error("Project endpoint failed", error instanceof Error ? error.name : "Unknown error");
-            return Response.json({ error: "Project content is temporarily unavailable." }, { status: 502 });
-        }
-    };
+    return withApiErrors(action, "Project content is temporarily unavailable.");
 }
 
 function invalidRequest() {

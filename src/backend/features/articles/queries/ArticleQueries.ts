@@ -1,6 +1,6 @@
 import { translationFilter } from "../../../common/queries/Translation";
 import type { ContentLanguage } from "../../../../common/validations/contentSchemas";
-import { buildGetEndpoint, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
+import { buildGetEndpoint, readStrapiJson, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
 import { strapiArticleDetail, strapiArticlePage } from "../validations/ArticlePayload";
 
 const sort = ["publishedAt:desc", "documentId:asc"];
@@ -10,7 +10,7 @@ async function fetchArticles(query: StrapiQuery): Promise<unknown> {
     if (!response.ok) {
         throw new Error(`Strapi article request failed with status ${response.status}`);
     }
-    return response.json();
+    return readStrapiJson(response);
 }
 
 export async function queryArticlePage(lang: ContentLanguage, page: number, pageSize: number, search?: string) {

@@ -1,4 +1,4 @@
-import { buildGetEndpoint, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
+import { buildGetEndpoint, readStrapiJson, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
 import { bookPage } from "../../../../common/validations/bookSchemas";
 
 export const bookPopulate = {
@@ -24,5 +24,5 @@ export async function queryBooks(page: number, pageSize: number, search?: string
     if (!response.ok) {
         throw new Error(`Strapi book request failed with status ${response.status}`);
     }
-    return bookPage.parse(await response.json());
+    return bookPage.parse(await readStrapiJson(response));
 }
