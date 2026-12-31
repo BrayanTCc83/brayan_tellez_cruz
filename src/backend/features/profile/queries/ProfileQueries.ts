@@ -1,6 +1,6 @@
 import type { ContentLanguage } from "../../../../common/validations/contentSchemas";
 import { translationFilter } from "../../../common/queries/Translation";
-import { buildGetEndpoint, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
+import { buildGetEndpoint, readStrapiJson, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
 import { strapiProfileResponse } from "../validations/ProfilePayload";
 
 export async function queryProfile(lang: ContentLanguage) {
@@ -27,5 +27,5 @@ export async function queryProfile(lang: ContentLanguage) {
     if (!response.ok) {
         throw new Error(`Strapi profile request failed with status ${response.status}`);
     }
-    return strapiProfileResponse.parse(await response.json()).data[0];
+    return strapiProfileResponse.parse(await readStrapiJson(response)).data[0];
 }

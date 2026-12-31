@@ -1,7 +1,9 @@
+import { logRequestFailure } from "../../common/utils/RequestDiagnostics";
 import Config from "../common/config/Config";
 
 export const STRAPI_READ_ONLY_TOKEN = Config.STRAPI_READ_ONLY_TOKEN;
 export const PUBLIC_STRAPI_HOST_URL = Config.API_URL;
+const timeoutMs = 10000;
 
 export interface StrapiFetch {
     endpoint: string;
@@ -44,42 +46,85 @@ export const strapiFetch = async ({
     acceptHeader = "application/json",
     token = process.env.STRAPI_READ_ONLY_TOKEN ?? STRAPI_READ_ONLY_TOKEN,
 }: StrapiFetch) => {
-    const headers = new Headers();
-
-    if (token) {
-        headers.set("Authorization", `Bearer ${token}`);
-    }
-
-    if (acceptHeader) {
-        headers.set("Accept", acceptHeader);
-    }
-
-    let requestBody: BodyInit | undefined;
-
-    if (body instanceof FormData) {
-        requestBody = body;
-    } else if (body !== undefined) {
-        headers.set("Content-Type", "application/json");
-        requestBody = JSON.stringify(body);
-    }
+    const startedAt = performance.now();
+    const separator = endpoint.indexOf("?");
+    const path = (separator === -1 ? endpoint : endpoint.slice(0, separator)).replace(/^\/+/, "");
+    const search = separator === -1 ? "" : endpoint.slice(separator);
+    const querySections = [...new Set([...new URLSearchParams(search).keys()]
+        .map(key => key.split("[", 1)[0])
+        .filter(key => /^(fields|populate|on|status|filters|sort|pagination)$/.test(key)))];
+    let requestPath = `/api/${path}`;
+    let stage: "setup" | "network" = "setup";
 
     try {
-        const url = new URL(getStrapiApiUrl());
-        const separator = endpoint.indexOf("?");
-        const path = separator === -1 ? endpoint : endpoint.slice(0, separator);
-        url.pathname += path.replace(/^\/+/, "");
-        url.search = separator === -1 ? "" : endpoint.slice(separator);
-        return await fetch(url, {
+        const headers = new Headers();
+
+        if (token) {
+            headers.set("Authorization", `Bearer ${token}`);
+        }
+
+        if (acceptHeader) {
+            headers.set("Accept", acceptHeader);
+        }
+
+        let requestBody: BodyInit | undefined;
+        if (body instanceof FormData) {
+            requestBody = body;
+        } else if (body !== undefined) {
+            headers.set("Content-Type", "application/json");
+            requestBody = JSON.stringify(body);
+        }
+
+        const url = getStrapiApiUrl();
+        url.pathname += path;
+        url.search = search;
+        requestPath = url.pathname;
+        stage = "network";
+        const response = await fetch(url, {
             method,
             headers,
             body: requestBody,
             redirect: "error",
-            signal: AbortSignal.timeout(10000),
+            signal: AbortSignal.timeout(timeoutMs),
         });
-    } catch {
-        throw new Error("Error on Strapi Fetch");
+        if (!response.ok) {
+            logRequestFailure("Strapi", {
+                method,
+                path: requestPath,
+                stage: "http",
+                status: response.status,
+                querySections,
+                timeoutMs,
+                durationMs: Math.round(performance.now() - startedAt),
+            });
+        }
+        return response;
+    } catch (error) {
+        logRequestFailure("Strapi", {
+            method,
+            path: requestPath,
+            stage,
+            querySections,
+            timeoutMs,
+            durationMs: Math.round(performance.now() - startedAt),
+        }, error);
+        throw new Error("Error on Strapi Fetch", { cause: error });
     }
 };
+
+export async function readStrapiJson(response: Response): Promise<unknown> {
+    try {
+        return await response.json();
+    } catch (error) {
+        logRequestFailure("Strapi", {
+            method: "GET",
+            path: response.url ? new URL(response.url).pathname : "/api",
+            status: response.status,
+            stage: "json",
+        }, error);
+        throw error;
+    }
+}
 
 const mapStrapiQuery = (
     params: URLSearchParams,

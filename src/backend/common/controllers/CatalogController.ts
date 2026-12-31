@@ -1,7 +1,7 @@
-import type { APIRoute } from "astro";
 import type { PaginationModel } from "../../../common/models/StrapiModel";
 import { z } from "zod";
 import { contentLanguage, page, searchText, slug, type ContentLanguage } from "../../../common/validations/contentSchemas";
+import { withApiErrors } from "./ApiErrorController";
 
 const positiveInteger = z.string().regex(/^[1-9]\d*$/)
     .transform(Number)
@@ -15,19 +15,8 @@ const listParams = z.object({
 });
 const detailParams = z.object({ lang: contentLanguage, slug });
 
-export function withErrors(action: APIRoute): APIRoute {
-    return async context => {
-        try {
-            return await action(context);
-        } catch (error) {
-            console.error("Catalog request failed", error instanceof Error ? error.message.split("\n")[0] : "Unknown error");
-            return Response.json({ error: "Content temporarily unavailable." }, { status: 502 });
-        }
-    };
-}
-
 export function catalogList(load: (lang: ContentLanguage, page: number, pageSize: number, search?: string) => Promise<{ meta: { pagination: PaginationModel } }>) {
-    return withErrors(async ({ params, url }) => {
+    return withApiErrors(async ({ params, url }) => {
         const result = listParams.safeParse({
             lang: params.lang,
             page: url.searchParams.get("page") ?? "1",
@@ -48,7 +37,7 @@ export function catalogList(load: (lang: ContentLanguage, page: number, pageSize
 }
 
 export function catalogDetail(load: (lang: ContentLanguage, slug: string) => Promise<unknown>) {
-    return withErrors(async ({ params }) => {
+    return withApiErrors(async ({ params }) => {
         const result = detailParams.safeParse(params);
         if (!result.success) {
             return Response.json({ error: "Invalid catalog request." }, { status: 400 });

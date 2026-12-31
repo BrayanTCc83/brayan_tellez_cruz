@@ -1,7 +1,7 @@
 import type { ContentLanguage } from "../../../../common/validations/contentSchemas";
 import { translationFilter } from "../../../common/queries/Translation";
 import { z } from "zod";
-import { buildGetEndpoint, getStrapiApiUrl, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
+import { buildGetEndpoint, getStrapiApiUrl, readStrapiJson, strapiFetch, type StrapiQuery } from "../../../utils/StrapiFetch";
 import { strapiProjectDetail, strapiProjectPage } from "../validations/projectSchemas";
 
 async function fetchProjects(query: StrapiQuery): Promise<unknown> {
@@ -9,7 +9,7 @@ async function fetchProjects(query: StrapiQuery): Promise<unknown> {
     if (!response.ok) {
         throw new Error(`Strapi project request failed with status ${response.status}`);
     }
-    return response.json();
+    return readStrapiJson(response);
 }
 
 const summaryFields = ["slug", "realizationDate", "isFeatured", "isVisible", "requireLegalAdvice", "publishedAt"];
