@@ -1,9 +1,7 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
-import { searchText } from "../../../../common/validations/contentSchemas";
-import { SPANISH } from "../../../../utils/langs";
+import { contentLanguage, page, searchText, slug } from "../../../../common/validations/contentSchemas";
 import { findProject, listProjects, toLegacyProject } from "../services/ProjectService";
-import { projectLanguage, projectPage, projectPageSize, projectSlug } from "../validations/projectSchemas";
 
 function projectController(action: APIRoute): APIRoute {
     return async context => {
@@ -25,17 +23,18 @@ function notFound() {
 }
 
 const listParams = z.object({
-    lang: projectLanguage,
-    page: projectPage,
-    pageSize: projectPage.max(100),
+    lang: contentLanguage,
+    page,
+    pageSize: page.max(100),
     search: searchText.optional(),
 });
+const projectParams = z.object({ lang: contentLanguage, slug });
 
 export const getProjects = projectController(async ({ params, url }) => {
     const input = listParams.safeParse({
         lang: params.lang,
         page: url.searchParams.get("page") ?? 1,
-        pageSize: url.searchParams.get("pageSize") ?? projectPageSize,
+        pageSize: url.searchParams.get("pageSize") ?? 24,
         search: url.searchParams.get("search") ?? undefined,
     });
     if (!input.success) {
@@ -47,7 +46,7 @@ export const getProjects = projectController(async ({ params, url }) => {
 });
 
 export const getLatestProjects = projectController(async ({ params }) => {
-    const lang = projectLanguage.safeParse(params.lang);
+    const lang = contentLanguage.safeParse(params.lang);
     if (!lang.success) {
         return invalidRequest();
     }
@@ -57,17 +56,17 @@ export const getLatestProjects = projectController(async ({ params }) => {
 });
 
 export const getProject = projectController(async ({ params }) => {
-    const input = z.object({ lang: projectLanguage, id: projectSlug }).safeParse(params);
+    const input = projectParams.safeParse(params);
     if (!input.success) {
         return invalidRequest();
     }
 
-    const project = await findProject(input.data.lang, input.data.id);
+    const project = await findProject(input.data.lang, input.data.slug);
     return project ? Response.json(project) : notFound();
 });
 
 export const getFeaturedProject = projectController(async ({ params }) => {
-    const lang = projectLanguage.safeParse(params.lang);
+    const lang = contentLanguage.safeParse(params.lang);
     if (!lang.success) {
         return invalidRequest();
     }
@@ -76,15 +75,22 @@ export const getFeaturedProject = projectController(async ({ params }) => {
     return project ? Response.json(toLegacyProject(project)) : notFound();
 });
 
-export const getProjectImages = projectController(async ({ params, url }) => {
-    const input = z.object({ lang: projectLanguage, id: projectSlug.optional() }).safeParse({
-        lang: url.searchParams.get("lang") ?? SPANISH,
-        id: params.id,
-    });
+export const getProjectImages = projectController(async ({ params }) => {
+    const input = projectParams.safeParse(params);
     if (!input.success) {
         return invalidRequest();
     }
 
-    const project = await findProject(input.data.lang, input.data.id);
+    const project = await findProject(input.data.lang, input.data.slug);
+    return project ? Response.json(project.images.map(image => image.url)) : notFound();
+});
+
+export const getFeaturedProjectImages = projectController(async ({ params }) => {
+    const lang = contentLanguage.safeParse(params.lang);
+    if (!lang.success) {
+        return invalidRequest();
+    }
+
+    const project = await findProject(lang.data);
     return project ? Response.json(project.images.map(image => image.url)) : notFound();
 });

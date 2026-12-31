@@ -1,31 +1,8 @@
 ---
-import EmptyListing from "../../../frontend/common/components/EmptyListing.astro";
-import ErrorPage from "../../../frontend/errors/ErrorPage.astro";
-import { getPageErrorStatus } from "../../../frontend/common/services/PageRequestError";
-import CatalogPagination from "../../../frontend/common/components/CatalogPagination.astro";
-import CourseCard from "../../../frontend/features/courses/components/CourseCard.astro";
-import CourseLayout from "../../../frontend/features/courses/components/CourseLayout.astro";
-import { getCourseLabels } from "../../../frontend/features/courses/models/courseLabels";
+import { preparePage } from "../../../frontend/common/guards/preparePage";
 import { getCourses } from "../../../frontend/features/courses/services/CourseService";
+import CoursesPage from "../../../frontend/features/courses/views/CoursesPage.astro";
 
-const { lang = "es" } = Astro.params;
-const labels = getCourseLabels(lang);
-let errorStatus: number | undefined;
-let result: Awaited<ReturnType<typeof getCourses>> | undefined;
-try {
-    result = await getCourses(Astro.url, lang);
-} catch (error) {
-    errorStatus = getPageErrorStatus(error);
-}
+const result = await preparePage(Astro.response, () => getCourses(Astro.url, Astro.params.lang));
 ---
-{!result ? <ErrorPage status={errorStatus} lang={lang} section="learn" paginated={Number(Astro.url.searchParams.get("page")) > 1} /> : (
-    <CourseLayout lang={lang}>
-        <main class="course-list">
-            <h1>{labels.title}</h1>
-            {result.data.length > 0
-                    ? result.data.map(course => <CourseCard course={course} lang={lang} />)
-                    : <EmptyListing section="learn" message={labels.empty} />}
-            <CatalogPagination pagination={result.meta.pagination} lang={lang} label={labels.title} />
-        </main>
-    </CourseLayout>
-)}
+<CoursesPage {...result} />

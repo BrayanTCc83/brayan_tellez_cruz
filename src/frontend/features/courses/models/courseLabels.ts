@@ -1,6 +1,6 @@
-import es from "../../../../data/es/translation.json";
-import en from "../../../../data/en/translation.json";
-import zh from "../../../../data/zh/translation.json";
+import es from "../../../common/locales/es/translation.json";
+import en from "../../../common/locales/en/translation.json";
+import zh from "../../../common/locales/zh/translation.json";
 
 const labels = {
     es: { ...es.learn, nodeDescription: "Descripci?n", free: "Gratuito", beginner: "Principiante", intermediate: "Intermedio", advanced: "Avanzado", empty: "No hay cursos disponibles en este idioma.", failed: "No se pudo cargar el contenido del curso.", missing: "El contenido no está disponible en este idioma.", invalid: "La página solicitada no es válida.", details: "Ver curso", syllabus: "Temario", overview: "Introducción", objectives: "Objetivos", requirements: "Requisitos", flow: "Ruta del curso", noLessons: "Todavía no hay lecciones disponibles.", previous: "Anterior", next: "Siguiente", minutes: "min" },

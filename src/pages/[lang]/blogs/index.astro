@@ -1,4 +1,10 @@
 ---
+import { getPageLanguage } from "../../../frontend/common/guards/PageLanguage";
+
 const { lang } = Astro.params;
+if (!getPageLanguage(lang)) {
+    return new Response(null, { status: 404 });
+}
+
 return Astro.redirect(`/${lang}/articles${Astro.url.search}`, 301);
 ---

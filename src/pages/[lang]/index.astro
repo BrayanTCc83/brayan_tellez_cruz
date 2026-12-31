@@ -1,37 +1,14 @@
 ---
-import { contentLanguage } from "../../common/validations/contentSchemas";
-import { getPageErrorStatus } from "../../frontend/common/services/PageRequestError";
-import ErrorPage from "../../frontend/errors/ErrorPage.astro";
-import { getProfile, getProfileVideos } from "../../frontend/features/profile/services/ProfileService";
-import ProfileView from "../../frontend/features/profile/views/ProfileView.astro";
-import { GetAllProjects } from "../../frontend/features/projects/services/ProjectService";
+import { getPageLanguage } from "../../frontend/common/guards/PageLanguage";
+import { preparePage } from "../../frontend/common/guards/preparePage";
+import { getProfile } from "../../frontend/features/profile/services/ProfileService";
+import ProfilePage from "../../frontend/features/profile/views/ProfilePage.astro";
 
-const language = contentLanguage.safeParse(Astro.params.lang);
-if (!language.success) {
+const lang = getPageLanguage(Astro.params.lang);
+if (!lang) {
     return new Response(null, { status: 404 });
 }
 
-const lang = language.data;
-let profile: Awaited<ReturnType<typeof getProfile>> | undefined;
-let errorStatus: number | undefined;
-try {
-    profile = await getProfile(Astro.url, lang);
-} catch (error) {
-    errorStatus = getPageErrorStatus(error);
-}
-
-const projectsUrl = new URL("/", Astro.url);
-projectsUrl.searchParams.set("pageSize", "3");
-const [projects, videos] = profile ? await Promise.allSettled([
-    GetAllProjects(projectsUrl, lang),
-    getProfileVideos(Astro.url),
-]) : [];
+const result = await preparePage(Astro.response, () => getProfile(Astro.url, lang));
 ---
-{profile ? (
-    <ProfileView
-        lang={lang}
-        profile={profile}
-        latestProjects={projects?.status === "fulfilled" ? projects.value.data : null}
-        latestVideos={videos?.status === "fulfilled" ? videos.value : null}
-    />
-) : <ErrorPage status={errorStatus} lang={lang} />}
+<ProfilePage lang={lang} {...result} />

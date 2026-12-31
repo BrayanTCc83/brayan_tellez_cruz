@@ -1,30 +1,8 @@
 ---
-import ErrorPage from "../../../frontend/errors/ErrorPage.astro";
-import { getPageErrorStatus } from "../../../frontend/common/services/PageRequestError";
-import CatalogLayout from "../../../frontend/common/components/CatalogLayout.astro";
-import CatalogPagination from "../../../frontend/common/components/CatalogPagination.astro";
-import { getCatalogLabels } from "../../../frontend/common/models/catalogLabels";
-import BookCard from "../../../frontend/features/books/components/BookCard.astro";
+import { preparePage } from "../../../frontend/common/guards/preparePage";
 import { getBooks } from "../../../frontend/features/books/services/BookService";
+import BooksPage from "../../../frontend/features/books/views/BooksPage.astro";
 
-const { lang = "es" } = Astro.params;
-const labels = getCatalogLabels(lang);
-let errorStatus: number | undefined;
-let result: Awaited<ReturnType<typeof getBooks>> | undefined;
-try {
-    result = await getBooks(Astro.url, lang);
-} catch (error) {
-    errorStatus = getPageErrorStatus(error);
-}
+const result = await preparePage(Astro.response, () => getBooks(Astro.url, Astro.params.lang));
 ---
-{!result ? <ErrorPage status={errorStatus} lang={lang} section="books" paginated={Number(Astro.url.searchParams.get("page")) > 1} /> : (
-    <CatalogLayout lang={lang} section="books">
-        <section id="main" class="catalog-list">
-            <h1>{labels.books}</h1>
-            {result.data.length > 0
-                    ? result.data.map(book => <BookCard book={book} lang={lang} />)
-                    : <p>{labels.emptyBooks}</p>}
-            <CatalogPagination pagination={result.meta.pagination} lang={lang} label={labels.books} />
-        </section>
-    </CatalogLayout>
-)}
+<BooksPage {...result} />

@@ -1,6 +1,6 @@
-import es from "../../../../data/es/translation.json";
-import en from "../../../../data/en/translation.json";
-import zh from "../../../../data/zh/translation.json";
+import es from "../../../common/locales/es/translation.json";
+import en from "../../../common/locales/en/translation.json";
+import zh from "../../../common/locales/zh/translation.json";
 import { getCatalogLabels } from "../../../common/models/catalogLabels";
 import { getProjectLabels } from "../../projects/models/projectLabels";
 

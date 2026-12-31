@@ -1,6 +1,6 @@
-import es from "../../../../data/es/translation.json";
-import en from "../../../../data/en/translation.json";
-import zh from "../../../../data/zh/translation.json";
+import es from "../../../common/locales/es/translation.json";
+import en from "../../../common/locales/en/translation.json";
+import zh from "../../../common/locales/zh/translation.json";
 
 const labels = {
     es: { ...es, empty: "No hay artículos disponibles.", missing: "El artículo no está disponible en este idioma.", failed: "No se pudieron cargar los artículos.", invalid: "La búsqueda o la página solicitada no es válida.", previous: "Anterior", next: "Siguiente" },

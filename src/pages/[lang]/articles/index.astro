@@ -1,58 +1,8 @@
 ---
-import EmptyListing from "../../../frontend/common/components/EmptyListing.astro";
-import ErrorPage from "../../../frontend/errors/ErrorPage.astro";
-import { getPageErrorStatus } from "../../../frontend/common/services/PageRequestError";
-import Template from "../../../template/Template.astro";
-import Breadcrumb from "../../../components/Breadcrumb.astro";
-import LanguageController from "../../../components/LanguageController.astro";
-import ArticleCard from "../../../frontend/features/articles/components/ArticleCard.astro";
-import { getArticleLabels } from "../../../frontend/features/articles/models/articleLabels";
+import { preparePage } from "../../../frontend/common/guards/preparePage";
 import { getArticles } from "../../../frontend/features/articles/services/ArticleService";
+import ArticlesPage from "../../../frontend/features/articles/views/ArticlesPage.astro";
 
-const { lang = "es" } = Astro.params;
-const labels = getArticleLabels(lang);
-let errorStatus: number | undefined;
-let result: Awaited<ReturnType<typeof getArticles>> | undefined;
-try {
-    result = await getArticles(Astro.url, lang);
-} catch (error) {
-    errorStatus = getPageErrorStatus(error);
-}
-
-const routes = [
-    { text: "Brayan Téllez", href: "/" },
-    { text: labels.blogs.title, href: `/${lang}/articles` },
-];
-const pagination = result?.meta.pagination;
-function pageLink(page: number): string {
-    const url = new URL(Astro.url);
-    url.searchParams.set("page", String(page));
-    return url.search;
-}
+const result = await preparePage(Astro.response, () => getArticles(Astro.url, Astro.params.lang));
 ---
-{!result ? <ErrorPage status={errorStatus} lang={lang} section="articles" /> : (
-    <Template includes={["article", "blogs", "lang-buttons"]} lang={lang} title={`Brayan Téllez | ${labels.blogs.title}`} notifications={true}>
-        <LanguageController lang={lang} />
-        <Breadcrumb routes={routes} />
-        <section id="main">
-            {result.data.length > 0
-                    ? result.data.map(article => <ArticleCard article={article} lang={lang} time={labels.blogs.time} />)
-                    : <EmptyListing section="articles" message={labels.empty} heading="h1" />}
-            {pagination && (pagination.page > 1 || pagination.pageCount > 1) && (
-                <nav class="pagination" aria-label={labels.blogs.title}>
-                    {pagination.page > 1 && <a href={pageLink(pagination.page - 1)}>{labels.previous}</a>}
-                    {pagination.page < pagination.pageCount && <a href={pageLink(pagination.page + 1)}>{labels.next}</a>}
-                </nav>
-            )}
-        </section>
-    </Template>
-)}
-
-<style>
-    .pagination {
-        display: flex;
-        grid-column: 1 / -1;
-        justify-content: center;
-        gap: 1rem;
-    }
-</style>
+<ArticlesPage {...result} />

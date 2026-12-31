@@ -1,57 +1,8 @@
 ---
-import ErrorPage from "../../../../frontend/errors/ErrorPage.astro";
-import { getPageErrorStatus } from "../../../../frontend/common/services/PageRequestError";
-import RichContent from "../../../../frontend/common/components/RichContent.astro";
-import CourseLayout from "../../../../frontend/features/courses/components/CourseLayout.astro";
-import CourseSyllabus from "../../../../frontend/features/courses/components/CourseSyllabus.astro";
-import { getCourseLabels } from "../../../../frontend/features/courses/models/courseLabels";
+import { preparePage } from "../../../../frontend/common/guards/preparePage";
 import { getLesson } from "../../../../frontend/features/courses/services/CourseService";
+import LessonPage from "../../../../frontend/features/courses/views/LessonPage.astro";
 
-const { lang = "es", id, lesson } = Astro.params;
-const labels = getCourseLabels(lang);
-let errorStatus: number | undefined;
-let data: Awaited<ReturnType<typeof getLesson>> | undefined;
-try {
-    data = await getLesson(Astro.url, lang, id, lesson);
-} catch (error) {
-    errorStatus = getPageErrorStatus(error);
-}
-
-const courseUrl = `/${lang}/learn/${data?.course.slug ?? id}`;
+const result = await preparePage(Astro.response, () => getLesson(Astro.url, Astro.params.lang, Astro.params.id, Astro.params.lesson));
 ---
-{!data ? <ErrorPage status={errorStatus} lang={lang} section="learn" /> : (
-    <CourseLayout
-        lang={lang}
-        parent={data?.course}
-        title={data?.lesson.title}
-        description={data?.lesson.description}
-        image={data.course.cover?.url}
-        editorialSeo={data?.lesson.seo}
-    >
-        <div class="course-shell with-syllabus">
-            <main class="course-body">
-                <h1>{data.lesson.title}</h1>
-                <p>{data.lesson.description}</p>
-                {data.lesson.duration !== null && data.lesson.duration > 0 && <p>{data.lesson.duration} {labels.minutes}</p>}
-                {data.lesson.youtubeUrl && <a class="course-link" href={data.lesson.youtubeUrl}>{labels.playlist}</a>}
-                <a class="course-syllabus-jump" href="#syllabus">{labels.syllabus}</a>
-                <RichContent content={data.lesson.content} editorialFigures />
-                {(data.navigation.previous || data.navigation.next) && (
-                    <nav class="course-lesson-navigation" aria-label={labels.syllabus}>
-                        {data.navigation.previous && (
-                            <a class="course-link" rel="prev" href={`${courseUrl}/${data.navigation.previous.slug}`}>
-                                {labels.previous} · {data.navigation.previous.title}
-                            </a>
-                        )}
-                        {data.navigation.next && (
-                            <a class="course-link" rel="next" href={`${courseUrl}/${data.navigation.next.slug}`}>
-                                {labels.next} · {data.navigation.next.title}
-                            </a>
-                        )}
-                    </nav>
-                )}
-            </main>
-            <CourseSyllabus index={data.index} lang={lang} slug={data.course.slug} current={data.lesson.slug} />
-        </div>
-    </CourseLayout>
-)}
+<LessonPage {...result} />

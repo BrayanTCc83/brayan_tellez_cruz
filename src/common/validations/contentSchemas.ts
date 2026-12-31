@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SPANISH, ENGLISH, CHINESE } from "../../utils/langs";
+import { SPANISH, ENGLISH, CHINESE } from "../models/LanguageModel";
 
 export const contentLanguage = z.enum([SPANISH, ENGLISH, CHINESE]);
 export type ContentLanguage = z.infer<typeof contentLanguage>;

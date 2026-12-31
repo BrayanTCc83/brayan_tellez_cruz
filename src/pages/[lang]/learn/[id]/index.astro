@@ -1,45 +1,8 @@
 ---
-import ErrorPage from "../../../../frontend/errors/ErrorPage.astro";
-import { getPageErrorStatus } from "../../../../frontend/common/services/PageRequestError";
-import RichContent from "../../../../frontend/common/components/RichContent.astro";
-import CourseFlow from "../../../../frontend/features/courses/components/CourseFlow.astro";
-import CourseLayout from "../../../../frontend/features/courses/components/CourseLayout.astro";
-import CourseSyllabus from "../../../../frontend/features/courses/components/CourseSyllabus.astro";
-import { getCourseLabels } from "../../../../frontend/features/courses/models/courseLabels";
+import { preparePage } from "../../../../frontend/common/guards/preparePage";
 import { getCourse } from "../../../../frontend/features/courses/services/CourseService";
+import CoursePage from "../../../../frontend/features/courses/views/CoursePage.astro";
 
-const { lang = "es", id } = Astro.params;
-const labels = getCourseLabels(lang);
-let errorStatus: number | undefined;
-let course: Awaited<ReturnType<typeof getCourse>> | undefined;
-try {
-    course = await getCourse(Astro.url, lang, id);
-} catch (error) {
-    errorStatus = getPageErrorStatus(error);
-}
+const result = await preparePage(Astro.response, () => getCourse(Astro.url, Astro.params.lang, Astro.params.id));
 ---
-{!course ? <ErrorPage status={errorStatus} lang={lang} section="learn" /> : (
-    <CourseLayout lang={lang} title={course?.title} description={course?.description} image={course.cover?.url} editorialSeo={course?.seo}>
-        <div class="course-shell with-syllabus">
-            <main class="course-body">
-                <h1 id="course-overview" tabindex="-1">{course.title}</h1>
-                <p>{course.description}</p>
-                <p>{course.level && `${labels[course.level]} · `}{labels.free}</p>
-                {course.cover && <img class="course-cover" src={course.cover.url} alt={course.cover.alternativeText ?? ""} width={course.cover.width ?? undefined} height={course.cover.height ?? undefined} />}
-                <RichContent content={course.content} editorialFigures />
-                {course.objectives.length > 0 && <section>
-                    <h2>{labels.objectives}</h2>
-                    <ul>{course.objectives.map(objective => <li>{objective}</li>)}</ul>
-                </section>}
-                {course.requirements.length > 0 && <section>
-                    <h2>{labels.requirements}</h2>
-                    <ul>{course.requirements.map(requirement => <li>{requirement}</li>)}</ul>
-                </section>}
-                {course.repositoryUrl && <a class="course-link" href={course.repositoryUrl}>{labels.repository}</a>}
-                {course.youtubeUrl && <a class="course-link" href={course.youtubeUrl}>{labels.playlist}</a>}
-                <CourseFlow course={course} lang={lang} />
-            </main>
-            <CourseSyllabus index={course.index} lang={lang} slug={course.slug} />
-        </div>
-    </CourseLayout>
-)}
+<CoursePage {...result} />

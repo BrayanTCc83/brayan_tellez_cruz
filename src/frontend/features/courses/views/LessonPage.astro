@@ -1,0 +1,52 @@
+---
+import type { PageData } from "../../../common/guards/preparePage";
+import ErrorPage from "../../../errors/ErrorPage.astro";
+import RichContent from "../../../common/components/RichContent.astro";
+import CourseLayout from "../components/CourseLayout.astro";
+import CourseSyllabus from "../components/CourseSyllabus.astro";
+import { getCourseLabels } from "../models/courseLabels";
+import type { getLesson } from "../services/CourseService";
+
+const { lang = "es", id } = Astro.params;
+const labels = getCourseLabels(lang);
+type Props = PageData<Awaited<ReturnType<typeof getLesson>>>;
+const { data, errorStatus } = Astro.props;
+
+const courseUrl = `/${lang}/learn/${data?.course.slug ?? id}`;
+---
+{!data ? <ErrorPage status={errorStatus} lang={lang} section="learn" /> : (
+    <CourseLayout
+        lang={lang}
+        parent={data?.course}
+        title={data?.lesson.title}
+        description={data?.lesson.description}
+        image={data.course.cover?.url}
+        editorialSeo={data?.lesson.seo}
+    >
+        <div class="course-shell with-syllabus">
+            <main class="course-body">
+                <h1>{data.lesson.title}</h1>
+                <p>{data.lesson.description}</p>
+                {data.lesson.duration !== null && data.lesson.duration > 0 && <p>{data.lesson.duration} {labels.minutes}</p>}
+                {data.lesson.youtubeUrl && <a class="course-link" href={data.lesson.youtubeUrl}>{labels.playlist}</a>}
+                <a class="course-syllabus-jump" href="#syllabus">{labels.syllabus}</a>
+                <RichContent content={data.lesson.content} editorialFigures />
+                {(data.navigation.previous || data.navigation.next) && (
+                    <nav class="course-lesson-navigation" aria-label={labels.syllabus}>
+                        {data.navigation.previous && (
+                            <a class="course-link" rel="prev" href={`${courseUrl}/${data.navigation.previous.slug}`}>
+                                {labels.previous} · {data.navigation.previous.title}
+                            </a>
+                        )}
+                        {data.navigation.next && (
+                            <a class="course-link" rel="next" href={`${courseUrl}/${data.navigation.next.slug}`}>
+                                {labels.next} · {data.navigation.next.title}
+                            </a>
+                        )}
+                    </nav>
+                )}
+            </main>
+            <CourseSyllabus index={data.index} lang={lang} slug={data.course.slug} current={data.lesson.slug} />
+        </div>
+    </CourseLayout>
+)}

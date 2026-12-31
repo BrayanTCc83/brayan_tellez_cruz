@@ -52,10 +52,3 @@ body:has(.catalog-list, .catalog-detail) {
     aspect-ratio: auto;
     object-fit: contain;
 }
-
-.review-spoilers > summary {
-    color: var(--second-color);
-    cursor: pointer;
-    padding: 0.75rem 0;
-    font-weight: 700;
-}

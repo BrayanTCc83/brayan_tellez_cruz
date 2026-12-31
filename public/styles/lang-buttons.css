@@ -15,6 +15,8 @@
     --godot-color: #478CBF;
     --postgresql-color: #336791;
     --expressjs-color: #e1e4e8;
+    --astrojs-color: #ff5d01;
+    --strapi-color: #8E75FF;
 }
 
 button.tag, a.tag {
@@ -54,6 +56,14 @@ button.tag, a.tag {
 
 .postgresql, .postgresql * {
     --color: var(--postgresql-color);
+}
+
+.astrojs, .astrojs * {
+    --color: var(--astrojs-color);
+}
+
+.strapi, .strapi * {
+    --color: var(--strapi-color);
 }
 
 .expressjs, .expressjs * {

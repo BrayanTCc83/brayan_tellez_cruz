@@ -1,0 +1,52 @@
+---
+import type { PageData } from "../../../common/guards/preparePage";
+import ErrorPage from "../../../errors/ErrorPage.astro";
+import Alert from "../../../common/components/Alert.astro";
+import CatalogLayout from "../../../common/components/CatalogLayout.astro";
+import RichContent from "../../../common/components/RichContent.astro";
+import { getCatalogLabels } from "../../../common/models/catalogLabels";
+import BookCover from "../../books/components/BookCover.astro";
+import BookMetadata from "../../books/components/BookMetadata.astro";
+import ReviewRating from "../components/ReviewRating.astro";
+import type { getReview } from "../services/ReviewService";
+
+const { lang = "es" } = Astro.params;
+const labels = getCatalogLabels(lang);
+type Props = PageData<Awaited<ReturnType<typeof getReview>>>;
+const { data: review, errorStatus } = Astro.props;
+---
+{!review ? <ErrorPage status={errorStatus} lang={lang} section="reviews" /> : (
+    <CatalogLayout
+        lang={lang}
+        section="reviews"
+        detail
+        title={review?.title}
+        description={review?.seo?.description ?? review?.description}
+        image={review?.seo?.image?.url ?? review?.book.cover?.url}
+        keywords={review?.seo?.keywords}
+    >
+        <main id="main" class="catalog-detail">
+            <article>
+                <h1>{review.title}</h1>
+                {review.containsSpoilers && <Alert title={labels.spoilerNotice} message={labels.spoilers} heading="h4" />}
+                <p>{review.description}</p>
+                <section aria-labelledby="review-book">
+                    <h2 id="review-book"><a href={`/${lang}/books/${review.book.slug}`}>{review.book.title}</a></h2>
+                    <div class="catalog-book">
+                        <BookCover book={review.book} priority />
+                        <BookMetadata book={review.book} lang={lang} />
+                    </div>
+                </section>
+                {review.rating !== null && <p><ReviewRating rating={review.rating} lang={lang} /></p>}
+                {review.readingDate && <p>{labels.readingDate}: <time datetime={review.readingDate}>{review.readingDate}</time></p>}
+                <RichContent content={review.content} editorialFigures />
+            </article>
+        </main>
+    </CatalogLayout>
+)}
+
+<style>
+    #main.catalog-detail {
+        margin-bottom: 100px;
+    }
+</style>

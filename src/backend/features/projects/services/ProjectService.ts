@@ -2,7 +2,6 @@ import type { z } from "zod";
 import type { MediaModel } from "../../../../common/models/MediaModel";
 import type { LocalizedProjectModel, ProjectSummaryModel } from "../../../../common/models/ProjectModel";
 import { routeLanguageCode, type ContentLanguage } from "../../../../common/validations/contentSchemas";
-import type { IProject } from "../../../../interface/LangSupport";
 import { queryProjectDetail, queryProjectPage } from "../queries/ProjectQueries";
 import type { strapiProjectSummary } from "../validations/projectSchemas";
 
@@ -102,7 +101,7 @@ export async function findProject(lang: ContentLanguage, slug?: string): Promise
     };
 }
 
-export function toLegacyProject(project: ProjectCard | LocalizedProjectModel): IProject {
+export function toLegacyProject(project: ProjectCard | LocalizedProjectModel) {
     return {
         id: project.slug,
         name: project.title,

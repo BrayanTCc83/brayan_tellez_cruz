@@ -1,54 +1,18 @@
-import { PageRequestError } from "../../../common/services/PageRequestError";
-import { z } from "zod";
 import { articleDetail, articlePage, articleRouteLanguage } from "../../../../common/validations/articleSchemas";
-import { contentLanguage, slug } from "../../../../common/validations/contentSchemas";
+import { getCatalog } from "../../../common/services/CatalogService";
+import { PageRequestError } from "../../../common/services/PageRequestError";
 
-export { PageRequestError as ArticleRequestError };
-
-async function request<T>(url: URL, schema: z.ZodType<T>): Promise<T> {
-    try {
-        const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
-        if (!response.ok) {
-            throw new PageRequestError(response.status);
-        }
-        return schema.parse(await response.json());
-    } catch (error) {
-        throw error instanceof PageRequestError ? error : new PageRequestError(502);
-    }
-}
-
-function routeLanguage(value: string | undefined) {
-    const parsed = contentLanguage.safeParse(value);
-    if (!parsed.success) {
-        throw new PageRequestError(404);
-    }
-    return parsed.data;
-}
-
-export async function getArticles(url: URL, requestedLanguage: string | undefined) {
-    const lang = routeLanguage(requestedLanguage);
-    const endpoint = new URL(`/api/${lang}/articles`, url.origin);
-    for (const key of ["page", "search"]) {
-        const value = url.searchParams.get(key);
-        if (value !== null) {
-            endpoint.searchParams.set(key, value);
-        }
-    }
-    const result = await request(endpoint, articlePage);
+export async function getArticles(url: URL, lang: string | undefined) {
+    const result = await getCatalog(url, lang, "articles", articlePage);
     if (result.data.some(item => !item.language.isEnabled || articleRouteLanguage(item.language.code) !== lang)) {
         throw new PageRequestError(502);
     }
     return result;
 }
 
-export async function getArticle(url: URL, requestedLanguage: string | undefined, requestedSlug: string | undefined) {
-    const lang = routeLanguage(requestedLanguage);
-    const parsed = slug.safeParse(requestedSlug);
-    if (!parsed.success) {
-        throw new PageRequestError(404);
-    }
-    const article = await request(new URL(`/api/${lang}/articles/${parsed.data}`, url.origin), articleDetail);
-    if (!article.isVisible || !article.publishedAt || article.slug !== parsed.data ||
+export async function getArticle(url: URL, lang: string | undefined, slug: string | undefined) {
+    const article = await getCatalog(url, lang, "articles", articleDetail, { slug });
+    if (!article.isVisible || !article.publishedAt || article.slug !== slug ||
         !article.language.isEnabled || articleRouteLanguage(article.language.code) !== lang) {
         throw new PageRequestError(502);
     }

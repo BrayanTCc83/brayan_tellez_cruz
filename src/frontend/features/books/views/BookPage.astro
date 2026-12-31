@@ -1,0 +1,25 @@
+---
+import type { PageData } from "../../../common/guards/preparePage";
+import ErrorPage from "../../../errors/ErrorPage.astro";
+import CatalogLayout from "../../../common/components/CatalogLayout.astro";
+import BookCover from "../components/BookCover.astro";
+import BookMetadata from "../components/BookMetadata.astro";
+import type { getBook } from "../services/BookService";
+
+const { lang = "es" } = Astro.params;
+type Props = PageData<Awaited<ReturnType<typeof getBook>>>;
+const { data: book, errorStatus } = Astro.props;
+---
+{!book ? <ErrorPage status={errorStatus} lang={lang} section="books" /> : (
+    <CatalogLayout lang={lang} section="books" detail title={book?.title} image={book?.cover?.url} description={book?.authors.map(author => author.name).join(", ")}>
+        <main id="main" class="catalog-detail">
+            <article>
+                <h1>{book.title}</h1>
+                <div class="catalog-book">
+                    <BookCover book={book} priority />
+                    <BookMetadata book={book} lang={lang} />
+                </div>
+            </article>
+        </main>
+    </CatalogLayout>
+)}

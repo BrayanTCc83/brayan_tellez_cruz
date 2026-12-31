@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { MediaModel } from "../../../../../common/models/MediaModel";
-import NextArrow from "../../../../../components/react/icons/NextArrow";
-import PreviousArrow from "../../../../../components/react/icons/PreviusArrow";
+import NextArrow from "../../../../common/components/react/icons/NextArrow";
+import PreviousArrow from "../../../../common/components/react/icons/PreviusArrow";
 import "./project-gallery.css";
 
 interface Props {

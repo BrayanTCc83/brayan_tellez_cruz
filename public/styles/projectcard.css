@@ -62,6 +62,7 @@ section#main {
         display: block;
         aspect-ratio: 16/9;
         background-color: white;
+        object-fit: cover;
         border: 1px solid var(--main-color);
         border-radius: 10px;
     }

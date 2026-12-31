@@ -1,57 +1,8 @@
 ---
-import ErrorPage from "../../../frontend/errors/ErrorPage.astro";
-import { getPageErrorStatus } from "../../../frontend/common/services/PageRequestError";
-import LinkedIn from "/assets/icons/LinkedIn.svg?raw";
-import YouTube from "/assets/icons/Youtube.svg?raw";
-import GitHub from "/assets/icons/GitHub.svg?raw";
-import Template from "../../../template/Template.astro";
-import Breadcrumb from "../../../components/Breadcrumb.astro";
-import LanguageController from "../../../components/LanguageController.astro";
-import type { LocalizedProjectModel } from "../../../common/models/ProjectModel";
-import ProjectView from "../../../frontend/features/projects/views/ProjectView.astro";
-import { getProjectLabels } from "../../../frontend/features/projects/models/projectLabels";
+import { preparePage } from "../../../frontend/common/guards/preparePage";
 import { GetProject } from "../../../frontend/features/projects/services/ProjectService";
+import ProjectPage from "../../../frontend/features/projects/views/ProjectPage.astro";
 
-const { lang, id } = Astro.params;
-const labels = getProjectLabels(lang);
-let errorStatus: number | undefined;
-let project: LocalizedProjectModel | undefined;
-try {
-    project = await GetProject(Astro.url.origin, lang, id);
-} catch (error) {
-    errorStatus = getPageErrorStatus(error);
-}
-
-const routes = [
-    { text: "Brayan Téllez", href: "/" },
-    { text: labels.projects.title, href: `/${lang}/projects` },
-    ...(project ? [{ text: project.title, href: Astro.url.pathname }] : []),
-];
-const title = project?.seo?.title ?? project?.title ?? labels.projects.title;
-const description = project?.seo?.description ?? project?.description;
-const image = project?.seo?.image?.url ?? project?.cover?.url;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
-const seo = project ? {
-    title,
-    description,
-    keywords: project.seo?.keywords ?? [],
-    og: { title, description, type: "website", url: canonical.href, image },
-    twitter: { title, description, image },
-    canonical: { url: canonical.href },
-} : undefined;
+const result = await preparePage(Astro.response, () => GetProject(Astro.url, Astro.params.lang, Astro.params.id));
 ---
-{!project ? <ErrorPage status={errorStatus} lang={lang} section="projects" /> : (
-    <Template includes={["carousel", "project", "lang-buttons", "blogpost"]} lang={lang} title={`Brayan Téllez | ${title}`} seo={seo}>
-        <Breadcrumb routes={routes} />
-        <LanguageController lang={lang} />
-        <ProjectView project={project} />
-        <footer class="data">
-            <p>&copy; {new Date().getFullYear()} Brayan Téllez Cruz</p>
-            <div class="tags">
-                <a itemprop="sameAs" class="tag button-lang linkedin" href="https://www.linkedin.com/in/brayan-t%C3%A9llez-cruz-mx/"><Fragment set:html={LinkedIn} /><span>LinkedIn</span></a>
-                <a itemprop="sameAs" class="tag button-lang youtube" href="https://www.youtube.com/@bpp_mx"><Fragment set:html={YouTube} /><span>YouTube</span></a>
-                <a itemprop="sameAs" class="tag button-lang github" href="https://github.com/BrayanTCc83"><Fragment set:html={GitHub} /><span>GitHub</span></a>
-            </div>
-        </footer>
-    </Template>
-)}
+<ProjectPage {...result} />

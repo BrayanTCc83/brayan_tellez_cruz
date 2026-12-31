@@ -1,4 +1,4 @@
-import Config from "../../common/config/Config";
+import Config from "../common/config/Config";
 
 export const STRAPI_READ_ONLY_TOKEN = Config.STRAPI_READ_ONLY_TOKEN;
 export const PUBLIC_STRAPI_HOST_URL = Config.API_URL;

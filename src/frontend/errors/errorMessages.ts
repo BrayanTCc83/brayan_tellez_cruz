@@ -1,5 +1,5 @@
 import { contentLanguage } from "../../common/validations/contentSchemas";
-import { SPANISH } from "../../utils/langs";
+import { SPANISH } from "../../common/models/LanguageModel";
 
 const translations = {
     es: {

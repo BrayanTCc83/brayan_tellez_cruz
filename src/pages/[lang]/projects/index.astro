@@ -1,56 +1,8 @@
 ---
-import EmptyListing from "../../../frontend/common/components/EmptyListing.astro";
-import ErrorPage from "../../../frontend/errors/ErrorPage.astro";
-import { getPageErrorStatus } from "../../../frontend/common/services/PageRequestError";
-import Template from "../../../template/Template.astro";
-import Breadcrumb from "../../../components/Breadcrumb.astro";
-import LanguageController from "../../../components/LanguageController.astro";
-import ProjectCard from "../../../frontend/features/projects/components/ProjectCard.astro";
-import { getProjectLabels } from "../../../frontend/features/projects/models/projectLabels";
+import { preparePage } from "../../../frontend/common/guards/preparePage";
 import { GetAllProjects } from "../../../frontend/features/projects/services/ProjectService";
+import ProjectsPage from "../../../frontend/features/projects/views/ProjectsPage.astro";
 
-const { lang } = Astro.params;
-const labels = getProjectLabels(lang);
-let errorStatus: number | undefined;
-let result: Awaited<ReturnType<typeof GetAllProjects>> | undefined;
-try {
-    result = await GetAllProjects(Astro.url, lang);
-} catch (error) {
-    errorStatus = getPageErrorStatus(error);
-}
-const pagination = result?.meta.pagination;
-function pageLink(page: number): string {
-    const query = new URLSearchParams(Astro.url.search);
-    query.set("page", String(page));
-    return `?${query}`;
-}
-const routes = [
-    { text: "Brayan Téllez", href: "/" },
-    { text: labels.projects.title, href: `/${lang}/projects` },
-];
+const result = await preparePage(Astro.response, () => GetAllProjects(Astro.url, Astro.params.lang));
 ---
-{!result ? <ErrorPage status={errorStatus} lang={lang} section="projects" /> : (
-    <Template includes={["projects", "projectcard", "lang-buttons"]} lang={lang} title={`Brayan Téllez | ${labels.projects.title}`}>
-        <LanguageController lang={lang} />
-        <Breadcrumb routes={routes} />
-        <section id="main">
-            {result.data.length ? result.data.map(project => <ProjectCard project={project} />) : <EmptyListing section="projects" message={labels.empty} heading="h1" />}
-            {pagination && pagination.pageCount > 1 && (
-                <nav class="project-pagination" aria-label={labels.projects.title}>
-                    {pagination.page > 1 && <a href={pageLink(pagination.page - 1)}>{labels.previous}</a>}
-                    <span>{pagination.page} / {pagination.pageCount}</span>
-                    {pagination.page < pagination.pageCount && <a href={pageLink(pagination.page + 1)}>{labels.next}</a>}
-                </nav>
-            )}
-        </section>
-    </Template>
-)}
-
-<style>
-    .project-pagination {
-        display: flex;
-        justify-content: center;
-        gap: 1rem;
-        width: 100%;
-    }
-</style>
+<ProjectsPage {...result} />

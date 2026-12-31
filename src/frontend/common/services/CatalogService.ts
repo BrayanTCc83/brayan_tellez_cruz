@@ -1,3 +1,4 @@
+import { requestApi } from "./ApiRequest";
 import { PageRequestError } from "./PageRequestError";
 import type { z } from "zod";
 import { contentLanguage, slug } from "../../../common/validations/contentSchemas";
@@ -7,7 +8,7 @@ export { PageRequestError as CatalogRequestError };
 export async function getCatalog<T>(
     requestUrl: URL,
     lang: string | undefined,
-    resource: "books" | "reviews" | "learn",
+    resource: "articles" | "books" | "learn" | "projects" | "reviews",
     schema: z.ZodType<T>,
     detail?: { slug: string | undefined; lesson?: string },
 ): Promise<T> {
@@ -33,13 +34,5 @@ export async function getCatalog<T>(
         }
     }
 
-    try {
-        const response = await fetch(endpoint, { signal: AbortSignal.timeout(12000) });
-        if (!response.ok) {
-            throw new PageRequestError(response.status);
-        }
-        return schema.parse(await response.json());
-    } catch (error) {
-        throw error instanceof PageRequestError ? error : new PageRequestError(502);
-    }
+    return requestApi(endpoint, schema);
 }

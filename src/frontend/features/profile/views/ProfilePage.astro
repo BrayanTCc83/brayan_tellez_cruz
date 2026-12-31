@@ -1,0 +1,28 @@
+---
+import type { ContentLanguage } from "../../../../common/validations/contentSchemas";
+import type { PageData } from "../../../common/guards/preparePage";
+import ErrorPage from "../../../errors/ErrorPage.astro";
+import { getProfileVideos } from "../services/ProfileService";
+import type { getProfile } from "../services/ProfileService";
+import ProfileView from "./ProfileView.astro";
+import { GetAllProjects } from "../../projects/services/ProjectService";
+
+type Props = PageData<Awaited<ReturnType<typeof getProfile>>> & { lang: ContentLanguage };
+
+const { lang, data: profile, errorStatus } = Astro.props;
+
+const projectsUrl = new URL("/", Astro.url);
+projectsUrl.searchParams.set("pageSize", "3");
+const [projects, videos] = profile ? await Promise.allSettled([
+    GetAllProjects(projectsUrl, lang),
+    getProfileVideos(Astro.url, lang),
+]) : [];
+---
+{profile ? (
+    <ProfileView
+        lang={lang}
+        profile={profile}
+        latestProjects={projects?.status === "fulfilled" ? projects.value.data : null}
+        latestVideos={videos?.status === "fulfilled" ? videos.value : null}
+    />
+) : <ErrorPage status={errorStatus} lang={lang} />}

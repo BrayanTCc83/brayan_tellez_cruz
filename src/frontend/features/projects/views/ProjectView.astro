@@ -3,6 +3,7 @@ import Icon from "/assets/logotipe/icon_bpp_colour.svg?raw";
 import { routeLanguageCode } from "../../../../common/validations/contentSchemas";
 import type { LocalizedProjectModel } from "../../../../common/models/ProjectModel";
 import { getProjectLabels } from "../models/projectLabels";
+import Alert from "../../../common/components/Alert.astro";
 import RichContent from "../../../common/components/RichContent.astro";
 import TechnologyTags from "../components/TechnologyTags.astro";
 import ProjectGallery from "../components/react/ProjectGallery";
@@ -25,7 +26,7 @@ const published = project.translationPublishedAt.slice(0, 10);
         {project.realizationDate && <p>{translate.date}: <b><time datetime={project.realizationDate}>{project.realizationDate}</time></b></p>}
         <article>
             <p><b>Brayan Téllez Cruz</b></p>
-            <img src="/assets/images/me/brayan.webp" alt="Brayan Téllez Cruz" width="100" height="100" />
+            <img src="/assets/logotipe/Logo Bpp Colored.webp" alt="Brayan Téllez Cruz" width="100" height="100" />
         </article>
     </div>
     <article itemscope itemtype="https://schema.org/CreativeWork">
@@ -33,6 +34,9 @@ const published = project.translationPublishedAt.slice(0, 10);
         <meta itemprop="author" content="Brayan Téllez Cruz" />
         <meta itemprop="image" content={project.cover?.url} />
         <h3>{translate.about}</h3>
+        {project.requireLegalAdvice && (
+            <Alert title={labels.legalNotice.title} message={labels.legalNotice.message} heading="h4" />
+        )}
         <RichContent content={project.content} />
 
         {firstImage && <h3>{translate.galery}</h3>}
