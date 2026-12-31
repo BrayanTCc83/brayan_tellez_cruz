@@ -4,8 +4,8 @@ import { localizedProjectDetail, localizedProjectPage } from "../../../../common
 import { getCatalog } from "../../../common/services/CatalogService";
 import { PageRequestError } from "../../../common/services/PageRequestError";
 
-export async function GetAllProjects(url: URL, lang: string | undefined) {
-    const result = await getCatalog(url, lang, "projects", localizedProjectPage);
+export async function GetAllProjects(searchParams: URLSearchParams, lang: string | undefined) {
+    const result = await getCatalog(lang, "projects", localizedProjectPage, { searchParams });
     if (result.data.some(project => routeLanguageCode(project.language.code) !== lang || !project.language.isEnabled)) {
         throw new PageRequestError(502);
     }
@@ -13,11 +13,10 @@ export async function GetAllProjects(url: URL, lang: string | undefined) {
 }
 
 export async function GetProject(
-    url: URL,
     lang: string | undefined,
     slug: string | undefined,
 ): Promise<LocalizedProjectModel> {
-    const project = await getCatalog(url, lang, "projects", localizedProjectDetail, { slug });
+    const project = await getCatalog(lang, "projects", localizedProjectDetail, { detail: { slug } });
     if (routeLanguageCode(project.language.code) !== lang || !project.language.isEnabled || project.slug !== slug ||
         !project.isVisible || !project.publishedAt) {
         throw new PageRequestError(502);

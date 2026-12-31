@@ -3,6 +3,6 @@ import { preparePage } from "../../../frontend/common/guards/preparePage";
 import { getCourses } from "../../../frontend/features/courses/services/CourseService";
 import CoursesPage from "../../../frontend/features/courses/views/CoursesPage.astro";
 
-const result = await preparePage(Astro.response, () => getCourses(Astro.url, Astro.params.lang));
+const result = await preparePage(Astro.response, () => getCourses(Astro.url.searchParams, Astro.params.lang));
 ---
 <CoursesPage {...result} />

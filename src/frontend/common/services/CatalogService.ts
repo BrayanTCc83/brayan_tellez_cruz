@@ -6,11 +6,13 @@ import { contentLanguage, slug } from "../../../common/validations/contentSchema
 export { PageRequestError as CatalogRequestError };
 
 export async function getCatalog<T>(
-    requestUrl: URL,
     lang: string | undefined,
     resource: "articles" | "books" | "learn" | "projects" | "reviews",
     schema: z.ZodType<T>,
-    detail?: { slug: string | undefined; lesson?: string },
+    { detail, searchParams }: {
+        detail?: { slug: string | undefined; lesson?: string };
+        searchParams?: URLSearchParams;
+    } = {},
 ): Promise<T> {
     const language = contentLanguage.safeParse(lang);
     const identifier = detail && slug.safeParse(detail.slug);
@@ -19,20 +21,19 @@ export async function getCatalog<T>(
         throw new PageRequestError(404);
     }
 
-    const endpoint = new URL(`/api/${language.data}/${resource}`, requestUrl.origin);
+    const path: `/api/${string}` = `/api/${language.data}/${resource}`;
     if (identifier?.success) {
-        endpoint.pathname += `/${identifier.data}`;
-        if (lesson?.success) {
-            endpoint.pathname += `/${lesson.data}`;
-        }
-    } else {
-        for (const key of ["page", "pageSize", "search"]) {
-            const value = requestUrl.searchParams.get(key);
-            if (value !== null) {
-                endpoint.searchParams.set(key, value);
-            }
+        const lessonPath = lesson?.success ? `/${lesson.data}` : "";
+        return requestApi(`${path}/${identifier.data}${lessonPath}`, schema);
+    }
+
+    const query = new URLSearchParams();
+    for (const key of ["page", "pageSize", "search"]) {
+        const value = searchParams?.get(key);
+        if (value !== undefined && value !== null) {
+            query.set(key, value);
         }
     }
 
-    return requestApi(endpoint, schema);
+    return requestApi(path, schema, query);
 }

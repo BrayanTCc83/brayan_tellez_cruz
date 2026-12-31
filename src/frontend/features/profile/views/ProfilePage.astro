@@ -11,11 +11,9 @@ type Props = PageData<Awaited<ReturnType<typeof getProfile>>> & { lang: ContentL
 
 const { lang, data: profile, errorStatus } = Astro.props;
 
-const projectsUrl = new URL("/", Astro.url);
-projectsUrl.searchParams.set("pageSize", "3");
 const [projects, videos] = profile ? await Promise.allSettled([
-    GetAllProjects(projectsUrl, lang),
-    getProfileVideos(Astro.url, lang),
+    GetAllProjects(new URLSearchParams({ pageSize: "3" }), lang),
+    getProfileVideos(lang),
 ]) : [];
 ---
 {profile ? (

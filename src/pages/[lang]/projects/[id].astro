@@ -3,6 +3,6 @@ import { preparePage } from "../../../frontend/common/guards/preparePage";
 import { GetProject } from "../../../frontend/features/projects/services/ProjectService";
 import ProjectPage from "../../../frontend/features/projects/views/ProjectPage.astro";
 
-const result = await preparePage(Astro.response, () => GetProject(Astro.url, Astro.params.lang, Astro.params.id));
+const result = await preparePage(Astro.response, () => GetProject(Astro.params.lang, Astro.params.id));
 ---
 <ProjectPage {...result} />
