@@ -13,6 +13,10 @@
     --cpp-color: #00599C;
     --csharp-color: #68217A;
     --godot-color: #478CBF;
+    --postgresql-color: #336791;
+    --expressjs-color: #e1e4e8;
+    --astrojs-color: #ff5d01;
+    --strapi-color: #8E75FF;
 }
 
 button.tag, a.tag {
@@ -42,12 +46,28 @@ button.tag, a.tag {
     }
 }
 
-.ts, .ts * {
+.ts, .ts *, .typescript, .typescript * {
     --color: var(--ts-color);
 }
 
-.js, .js * {
+.js, .js *, .javascript, .javascript * {
     --color: var(--js-color);
+}
+
+.postgresql, .postgresql * {
+    --color: var(--postgresql-color);
+}
+
+.astrojs, .astrojs * {
+    --color: var(--astrojs-color);
+}
+
+.strapi, .strapi * {
+    --color: var(--strapi-color);
+}
+
+.expressjs, .expressjs * {
+    --color: var(--expressjs-color);
 }
 
 .react, .react * {
@@ -102,6 +122,16 @@ button.tag, a.tag {
     --color: var(--godot-color);
 }
 
+.button-lang {
+    padding: 10px;
+    border-radius: 5px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
 .button-lang, .button-lang * {
     color: var(--color);
     fill: var(--color);
@@ -112,6 +142,16 @@ button.tag, a.tag {
     padding: 5px 10px !important;
     --color: black;
     cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+    border-radius: 5px;
+}
+
+.button-lang-rl > svg {
+    width: 40px;
+    height: 40px;
 }
 
 .button-lang-rl:hover {

@@ -1,0 +1,98 @@
+---
+import type { PaginationModel } from "../../../common/models/StrapiModel";
+
+interface Props {
+    pagination: PaginationModel;
+    lang: string;
+    label: string;
+}
+
+const messages = {
+    es: { navigation: "Paginación", page: "Página", of: "de", previous: "Anterior", next: "Siguiente" },
+    en: { navigation: "Pagination", page: "Page", of: "of", previous: "Previous", next: "Next" },
+    zh: { navigation: "分页", page: "第", of: "/", previous: "上一页", next: "下一页" },
+};
+const { pagination: { page, pageCount }, lang, label } = Astro.props;
+const text = lang === "en" ? messages.en : lang === "zh" ? messages.zh : messages.es;
+const number = new Intl.NumberFormat(lang);
+const position = lang === "zh"
+    ? `第 ${number.format(page)} 页，共 ${number.format(pageCount)} 页`
+    : `${text.page} ${number.format(page)} ${text.of} ${number.format(pageCount)}`;
+const pages = [...new Set([1, page - 1, page, page + 1, pageCount])]
+    .filter(value => value >= 1 && value <= pageCount)
+    .sort((left, right) => left - right);
+
+function pageLink(target: number): string {
+    const query = new URLSearchParams(Astro.url.search);
+    query.set("page", String(target));
+    return `?${query}`;
+}
+
+function pageLabel(target: number): string {
+    return lang === "zh" ? `第 ${number.format(target)} 页` : `${text.page} ${number.format(target)}`;
+}
+---
+{pageCount > 0 && (
+    <nav class="catalog-pagination" aria-label={`${text.navigation} · ${label}`}>
+        <p>{position}</p>
+        {pageCount > 1 && (
+            <ul>
+                {page > 1 && <li><a href={pageLink(page - 1)} rel="prev">{text.previous}</a></li>}
+                {pages.map((target, index) => (
+                    <Fragment>
+                        {index > 0 && target - pages[index - 1] > 1 && <li aria-hidden="true">…</li>}
+                        <li>
+                            {target === page
+                                ? <span aria-current="page" aria-label={pageLabel(target)}>{number.format(target)}</span>
+                                : <a href={pageLink(target)} aria-label={pageLabel(target)}>{number.format(target)}</a>}
+                        </li>
+                    </Fragment>
+                ))}
+                {page < pageCount && <li><a href={pageLink(page + 1)} rel="next">{text.next}</a></li>}
+            </ul>
+        )}
+    </nav>
+)}
+
+<style>
+    .catalog-pagination {
+        grid-column: 1 / -1;
+        display: grid;
+        justify-items: center;
+        gap: 0.5rem;
+        padding-block: 0.75rem;
+    }
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        list-style: none;
+        padding: 0;
+    }
+
+    a,
+    [aria-current="page"] {
+        display: inline-grid;
+        place-items: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0.4rem 0.65rem;
+        border: 1px solid var(--second-color);
+        border-radius: 8px;
+        text-decoration: none;
+    }
+
+    [aria-current="page"],
+    a:hover {
+        color: #fff;
+        background: var(--main-color);
+    }
+
+    a:focus-visible {
+        outline: 2px solid var(--third-color);
+        outline-offset: 2px;
+    }
+</style>

@@ -1,0 +1,56 @@
+---
+import type { TechnologyModel } from "../../../../common/models/TechnologyModel";
+
+interface Props {
+    technologies: TechnologyModel[];
+}
+
+const { technologies } = Astro.props;
+
+// Obtenemos los SVG en el servidor (SSR/SSG)
+const technologiesWithSvg = await Promise.all(
+    technologies.map(async (tech) => {
+        if (!tech.icon?.url) return { ...tech, svgContent: null };
+        
+        try {
+            const res = await fetch(tech.icon.url);
+            const svgContent = await res.text();
+            return { ...tech, svgContent };
+        } catch {
+            return { ...tech, svgContent: null };
+        }
+    })
+);
+
+function sanitizeSvg(svg: string) {
+    return svg
+        .replace(/\s(width|height)="[^"]*"/g, '')
+        .replace(/<\?xml[^>]*\?>/g, '')
+        .trim();
+}
+---
+{technologiesWithSvg.map(technology => (
+    <span class={`tag button-lang ${technology.slug}`}>
+        {technology.svgContent && (
+            <span 
+                class="icon-wrapper" 
+                set:html={sanitizeSvg(technology.svgContent)} 
+            />
+        )}
+        <span>{technology.name}</span>
+    </span>
+))}
+
+<style>
+    .icon-wrapper {
+        display: inline-flex;
+        width: 24px;
+        height: 24px;
+        align-items: center;
+        justify-content: center;
+    }
+    .icon-wrapper :global(svg) {
+        width: 100%;
+        height: 100%;
+    }
+</style>

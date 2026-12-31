@@ -1,0 +1,25 @@
+---
+import type { PageData } from "../../../common/guards/preparePage";
+import ErrorPage from "../../../errors/ErrorPage.astro";
+import CatalogLayout from "../../../common/components/CatalogLayout.astro";
+import CatalogPagination from "../../../common/components/CatalogPagination.astro";
+import { getCatalogLabels } from "../../../common/models/catalogLabels";
+import BookCard from "../components/BookCard.astro";
+import type { getBooks } from "../services/BookService";
+
+const { lang = "es" } = Astro.params;
+const labels = getCatalogLabels(lang);
+type Props = PageData<Awaited<ReturnType<typeof getBooks>>>;
+const { data: result, errorStatus } = Astro.props;
+---
+{!result ? <ErrorPage status={errorStatus} lang={lang} section="books" paginated={Number(Astro.url.searchParams.get("page")) > 1} /> : (
+    <CatalogLayout lang={lang} section="books">
+        <section id="main" class="catalog-list">
+            <h1>{labels.books}</h1>
+            {result.data.length > 0
+                    ? result.data.map(book => <BookCard book={book} lang={lang} />)
+                    : <p>{labels.emptyBooks}</p>}
+            <CatalogPagination pagination={result.meta.pagination} lang={lang} label={labels.books} />
+        </section>
+    </CatalogLayout>
+)}

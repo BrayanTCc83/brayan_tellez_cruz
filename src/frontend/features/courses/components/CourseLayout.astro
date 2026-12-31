@@ -1,0 +1,43 @@
+---
+import "../styles/courses.css";
+import Template from "../../../common/layouts/Template.astro";
+import Breadcrumb from "../../../common/components/Breadcrumb.astro";
+import LanguageController from "../../../common/components/LanguageController.astro";
+import type { SeoModel } from "../../../../common/models/SeoModel";
+import { getCourseLabels } from "../models/courseLabels";
+
+interface Props {
+    lang: string;
+    title?: string;
+    description?: string;
+    image?: string;
+    editorialSeo?: SeoModel | null;
+    parent?: { title: string; slug: string };
+}
+
+const { lang, title, description, image, editorialSeo, parent } = Astro.props;
+const labels = getCourseLabels(lang);
+const pageTitle = editorialSeo?.title ?? title ?? labels.title;
+const summary = editorialSeo?.description ?? description;
+const socialImage = editorialSeo?.image?.url ?? image;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const seo = summary !== undefined ? {
+    title: pageTitle,
+    description: summary,
+    keywords: editorialSeo?.keywords ?? [],
+    og: { title: pageTitle, description: summary, image: socialImage, type: parent ? "article" : "website", url: canonical },
+    twitter: { title: pageTitle, description: summary, image: socialImage },
+    canonical: { url: canonical },
+} : undefined;
+const routes = [
+    { text: "Brayan Téllez", href: `/${lang}/` },
+    { text: labels.title, href: `/${lang}/learn` },
+    ...(parent ? [{ text: parent.title, href: `/${lang}/learn/${parent.slug}` }] : []),
+    ...(title ? [{ text: title, href: Astro.url.pathname }] : []),
+];
+---
+<Template includes={["lang-buttons"]} lang={lang} title={`Brayan Téllez | ${pageTitle}`} seo={seo} notifications={true}>
+    <LanguageController lang={lang} />
+    <div class="course-breadcrumb"><Breadcrumb routes={routes} /></div>
+    <slot />
+</Template>

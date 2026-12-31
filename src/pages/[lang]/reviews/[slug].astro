@@ -1,0 +1,8 @@
+---
+import { preparePage } from "../../../frontend/common/guards/preparePage";
+import { getReview } from "../../../frontend/features/reviews/services/ReviewService";
+import ReviewPage from "../../../frontend/features/reviews/views/ReviewPage.astro";
+
+const result = await preparePage(Astro.response, () => getReview(Astro.url, Astro.params.lang, Astro.params.slug));
+---
+<ReviewPage {...result} />

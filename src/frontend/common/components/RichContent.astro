@@ -1,0 +1,87 @@
+---
+import type { RichContent } from "../../../common/models/RichContentModel";
+import InlineContent from "./InlineContent.astro";
+
+interface Props {
+    content: RichContent;
+    editorialFigures?: boolean;
+}
+
+const { content, editorialFigures = false } = Astro.props;
+---
+<div class="rich-content">
+    {content.map(block => {
+        switch (block.__component) {
+            case "content.heading": {
+                const Heading = `h${block.level}` as const;
+                return <Heading>{block.text}</Heading>;
+            }
+            case "content.paragraph":
+                return <p><InlineContent nodes={block.content} /></p>;
+            case "content.image":
+                return <div class:list={{ fragment: editorialFigures }}><figure class:list={{ center: editorialFigures }}>
+                    <img src={block.image.url} alt={block.alt ?? block.image.alternativeText ?? ""} loading="lazy" />
+                    {block.caption && <figcaption>{block.caption}</figcaption>}
+                </figure></div>;
+            case "content.video":
+                return <p><a href={block.url}>{block.caption ?? block.url}</a></p>;
+            case "content.code":
+                return <figure>
+                    {block.filename && <figcaption>{block.filename}</figcaption>}
+                    <pre tabindex="0"><code>{block.code}</code></pre>
+                </figure>;
+            case "content.table":
+                return <div class="table-scroll" tabindex="0">
+                    <table>
+                        {block.caption && <caption>{block.caption}</caption>}
+                        <thead><tr>{block.headers.map(header => <th scope="col">{header}</th>)}</tr></thead>
+                        <tbody>{block.rows.map(row => <tr>{row.map(cell => <td>{cell}</td>)}</tr>)}</tbody>
+                    </table>
+                </div>;
+            case "content.list": {
+                const List = block.ordered ? "ol" : "ul";
+                return <List>{block.items.map(nodes => <li><InlineContent nodes={nodes} /></li>)}</List>;
+            }
+            case "content.quote":
+                return <figure>
+                    <blockquote><InlineContent nodes={block.content} /></blockquote>
+                    {block.attribution && <figcaption>{block.attribution}</figcaption>}
+                </figure>;
+            case "content.callout":
+                return <aside class={block.variant}>
+                    {block.title && <strong>{block.title}</strong>}
+                    <p><InlineContent nodes={block.content} /></p>
+                </aside>;
+        }
+    })}
+</div>
+
+<style>
+    .rich-content {
+        min-width: 0;
+        width: min(100%, 1000px);
+        overflow-wrap: anywhere;
+    }
+
+    .rich-content img {
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .table-scroll,
+    pre {
+        max-width: 100%;
+        overflow: auto;
+    }
+
+    pre,
+    code {
+        font-family: ui-monospace, monospace;
+    }
+
+    pre {
+        white-space: pre;
+        overflow-wrap: normal;
+    }
+</style>

@@ -1,0 +1,51 @@
+---
+import type { PageData } from "../../../common/guards/preparePage";
+import ErrorPage from "../../../errors/ErrorPage.astro";
+import LinkedIn from "/assets/icons/LinkedIn.svg?raw";
+import YouTube from "/assets/icons/Youtube.svg?raw";
+import GitHub from "/assets/icons/GitHub.svg?raw";
+import Template from "../../../common/layouts/Template.astro";
+import Breadcrumb from "../../../common/components/Breadcrumb.astro";
+import LanguageController from "../../../common/components/LanguageController.astro";
+import ProjectView from "./ProjectView.astro";
+import { getProjectLabels } from "../models/projectLabels";
+import type { GetProject } from "../services/ProjectService";
+
+const { lang } = Astro.params;
+const labels = getProjectLabels(lang);
+type Props = PageData<Awaited<ReturnType<typeof GetProject>>>;
+const { data: project, errorStatus } = Astro.props;
+
+const routes = [
+    { text: "Brayan Téllez", href: "/" },
+    { text: labels.projects.title, href: `/${lang}/projects` },
+    ...(project ? [{ text: project.title, href: Astro.url.pathname }] : []),
+];
+const title = project?.seo?.title ?? project?.title ?? labels.projects.title;
+const description = project?.seo?.description ?? project?.description;
+const image = project?.seo?.image?.url ?? project?.cover?.url;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const seo = project ? {
+    title,
+    description,
+    keywords: project.seo?.keywords ?? [],
+    og: { title, description, type: "website", url: canonical.href, image },
+    twitter: { title, description, image },
+    canonical: { url: canonical.href },
+} : undefined;
+---
+{!project ? <ErrorPage status={errorStatus} lang={lang} section="projects" /> : (
+    <Template includes={["carousel", "project", "lang-buttons", "blogpost"]} lang={lang} title={`Brayan Téllez | ${title}`} seo={seo}>
+        <Breadcrumb routes={routes} />
+        <LanguageController lang={lang} />
+        <ProjectView project={project} />
+        <footer class="data">
+            <p>&copy; {new Date().getFullYear()} Brayan Téllez Cruz</p>
+            <div class="tags">
+                <a itemprop="sameAs" class="tag button-lang linkedin" href="https://www.linkedin.com/in/brayan-t%C3%A9llez-cruz-mx/"><Fragment set:html={LinkedIn} /><span>LinkedIn</span></a>
+                <a itemprop="sameAs" class="tag button-lang youtube" href="https://www.youtube.com/@bpp_mx"><Fragment set:html={YouTube} /><span>YouTube</span></a>
+                <a itemprop="sameAs" class="tag button-lang github" href="https://github.com/BrayanTCc83"><Fragment set:html={GitHub} /><span>GitHub</span></a>
+            </div>
+        </footer>
+    </Template>
+)}

@@ -1,0 +1,8 @@
+---
+import { preparePage } from "../../../frontend/common/guards/preparePage";
+import { getBook } from "../../../frontend/features/books/services/BookService";
+import BookPage from "../../../frontend/features/books/views/BookPage.astro";
+
+const result = await preparePage(Astro.response, () => getBook(Astro.url, Astro.params.lang, Astro.params.slug));
+---
+<BookPage {...result} />

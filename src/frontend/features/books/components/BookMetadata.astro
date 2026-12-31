@@ -1,0 +1,50 @@
+---
+import type { BookModel } from "../../../../common/models/BookModel";
+import { getCatalogLabels } from "../../../common/models/catalogLabels";
+
+interface Props {
+    book: BookModel;
+    lang: string;
+}
+
+const { book, lang } = Astro.props;
+const labels = getCatalogLabels(lang);
+const items = [
+    { label: labels.original, value: book.originalTitle !== book.title ? book.originalTitle : null },
+    { label: labels.publisher, value: book.publisher },
+    { label: labels.year, value: book.publicationYear },
+    { label: labels.pages, value: book.pages },
+    { label: labels.edition, value: book.language.nativeName },
+    { label: labels.genres, value: book.genres.map(genre => genre.title).join(", ") },
+    { label: "ISBN", value: book.isbn },
+].filter(item => item.value !== null && item.value !== "");
+---
+<dl class="book-metadata">
+    {book.authors.length > 0 && <>
+        <dt>{labels.authors}</dt>
+        <dd>
+            {book.authors.map((author, index) => <Fragment>
+                {index > 0 && ", "}
+                {author.website ? <a href={author.website}>{author.name}</a> : author.name}
+            </Fragment>)}
+        </dd>
+    </>}
+    {items.map(item => <Fragment><dt>{item.label}</dt><dd>{item.value}</dd></Fragment>)}
+</dl>
+
+<style>
+    .book-metadata {
+        display: grid;
+        grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+        gap: 0.5rem 1rem;
+        overflow-wrap: anywhere;
+    }
+
+    dt {
+        font-weight: 700;
+    }
+
+    dd {
+        margin: 0;
+    }
+</style>

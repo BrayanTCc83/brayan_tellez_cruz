@@ -1,0 +1,28 @@
+---
+interface Props {
+    title: string;
+    message: string;
+    heading?: "h2" | "h3" | "h4";
+}
+
+const { title, message, heading: Heading = "h2" } = Astro.props;
+---
+<aside class="content-alert" aria-label={title}>
+    <Heading>{title}</Heading>
+    <p>{message}</p>
+</aside>
+
+<style>
+    .content-alert {
+        display: grid;
+        gap: 0.5rem;
+        padding: 1rem;
+        border-inline-start: 4px solid var(--third-color);
+        border-radius: 8px;
+        background: var(--shadow-color);
+    }
+
+    .content-alert p {
+        text-align: start;
+    }
+</style>

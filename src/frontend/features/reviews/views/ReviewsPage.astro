@@ -1,0 +1,26 @@
+---
+import type { PageData } from "../../../common/guards/preparePage";
+import EmptyListing from "../../../common/components/EmptyListing.astro";
+import ErrorPage from "../../../errors/ErrorPage.astro";
+import CatalogLayout from "../../../common/components/CatalogLayout.astro";
+import CatalogPagination from "../../../common/components/CatalogPagination.astro";
+import { getCatalogLabels } from "../../../common/models/catalogLabels";
+import ReviewCard from "../components/ReviewCard.astro";
+import type { getReviews } from "../services/ReviewService";
+
+const { lang = "es" } = Astro.params;
+const labels = getCatalogLabels(lang);
+type Props = PageData<Awaited<ReturnType<typeof getReviews>>>;
+const { data: result, errorStatus } = Astro.props;
+---
+{!result ? <ErrorPage status={errorStatus} lang={lang} section="reviews" paginated={Number(Astro.url.searchParams.get("page")) > 1} /> : (
+    <CatalogLayout lang={lang} section="reviews">
+        <section id="main" class="catalog-list">
+            <h1>{labels.reviews}</h1>
+            {result.data.length > 0
+                    ? result.data.map(review => <ReviewCard review={review} lang={lang} />)
+                    : <EmptyListing section="reviews" message={labels.emptyReviews} />}
+            <CatalogPagination pagination={result.meta.pagination} lang={lang} label={labels.reviews} />
+        </section>
+    </CatalogLayout>
+)}

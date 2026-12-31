@@ -1,0 +1,8 @@
+---
+import { preparePage } from "../../../frontend/common/guards/preparePage";
+import { getArticles } from "../../../frontend/features/articles/services/ArticleService";
+import ArticlesPage from "../../../frontend/features/articles/views/ArticlesPage.astro";
+
+const result = await preparePage(Astro.response, () => getArticles(Astro.url, Astro.params.lang));
+---
+<ArticlesPage {...result} />

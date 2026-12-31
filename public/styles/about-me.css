@@ -77,11 +77,58 @@ h2 {
 
     & img {
         width: 100%;
-        aspect-ratio: 1;
-        object-fit: cover;
+        height: fit-content;
+        object-fit: contain;
         border-top-left-radius: 15px;
         border-top-right-radius: 10px;
     }
+}
+
+.photo h1 {
+    font-size: clamp(1.125rem, 3vw, 1.5rem);
+    text-align: center;
+}
+
+.photo p {
+    text-align: center;
+}
+
+.profile-project-cover {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+}
+
+.experience,
+.skills-container,
+.languages ul {
+    list-style: none;
+    padding: 0;
+}
+
+.tags {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.projects .project_tag::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    content: attr(data-description);
+    padding: 15px;
+    display: flex;
+    text-align: center;
+    align-content: center;
+    align-items: center;
+    color: transparent;
+}
+
+.projects .project_tag:hover,
+.projects .project_tag:focus-visible {
+    outline: 2px solid var(--third-color);
 }
 
 .techs {
@@ -125,6 +172,17 @@ h2 {
 
 .education {
     grid-area: e;
+}
+
+.experience {
+    grid-area: x;
+}
+
+.experience > .experience img {
+    background-color: var(--light-color);
+    aspect-ratio: 1;
+    object-fit: contain;
+    padding: 5px;
 }
 
 footer {
@@ -216,7 +274,7 @@ ul.video-container {
     position: relative;
     border-radius: 10px;
     display: grid;
-    grid-template-columns: 200px calc(100% - 225px);
+    grid-template-columns: minmax(0, min(40%, 200px)) minmax(0, 1fr);
     align-items: center;
     gap: var(--standart-size-fr);
     overflow: hidden;
@@ -243,18 +301,8 @@ ul.video-container {
 
     &:hover::before {
         box-sizing: border-box;
-        position: absolute;
-        padding: 15px;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        content: attr(data-title);
         background-color: var(--shadow-color-black);
-        color: var(--second-color);
+        color: var(--white-color);
     }
 }
 
@@ -264,6 +312,7 @@ ul.video-container {
             "n n n n n n n n n n n n"
             ". p p p p m m m m m m ."
             ". e e e e m m m m m m ."
+            ". x x x x x x x x x x ."
             ". t t t t t t t t t t ."
             ". a a a a a a v v v v ."
             ". l l l l l l v v v v ."
@@ -279,12 +328,13 @@ ul.video-container {
     }
 }
 
-@media screen and (min-width: 800px) and (max-width: 1250px) {
+@media screen and (800px <= width < 1250px) {
     body {
         grid-template-areas:
             "n n n n n n n n n n"
             "p p p p m m m m m m"
             "e e e e m m m m m m"
+            "x x x x x x x x x x"
             "t t t t t t t t t t"
             "a a a a a a v v v v"
             "l l l l l l v v v v"
@@ -298,18 +348,16 @@ ul.video-container {
             "t t"
             "a a";
     }
-    .experience {
-        height: 250px;
-    }
 }
 
-@media screen and (min-width: 600px) and (max-width: 800px) {
+@media screen and (600px <= width < 800px) {
     body {
         grid-template-areas:
             "n n n n n n n n n"
             "p p p p e e e e e"
             "p p p p l l l l l"
             "m m m m m m m m m"
+            "x x x x x x x x x"
             "t t t t t t t t t"
             "a a a a a a a a a"
             "v v v v h h h h h"
@@ -317,32 +365,24 @@ ul.video-container {
             "r r r r r r r r r";
     }
     .projects.container > div {
-        display: flex;
-        flex-direction: row;
-        & img {
-            width: 100%;
-        }
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+        gap: var(--page-gutter);
     }
     .project_tag {
-        grid-template-areas:
-            "n n"
-            "i i"
-            "d d"
-            "t t"
-            "a a";
-    }
-    .experience {
-        height: 200px;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "n" "i" "d" "t" "a";
     }
 }
 
-@media screen and (max-width: 600px) {
+@media screen and (width < 600px) {
     body {
         grid-template-areas:
             "n n n n"
             "p p p p"
             "e e e e"
             "m m m m"
+            "x x x x"
             "t t t t"
             "l l l l"
             "v v v v"
@@ -352,10 +392,7 @@ ul.video-container {
             "r r r r";
     }
     .project_tag {
-        grid-template-areas:
-            "n n"
-            "i i"
-            "d d"
-            "t t";
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "n" "i" "d" "t";
     }
 }

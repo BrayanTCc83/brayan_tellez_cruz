@@ -1,0 +1,55 @@
+---
+import NavigationIcon from "./NavigationIcon.astro";
+
+interface Props {
+    section: "projects" | "articles" | "reviews" | "learn";
+    message: string;
+    heading?: "h1" | "h2";
+}
+
+const { section, message, heading: Heading = "h2" } = Astro.props;
+const titleId = `empty-${section}-title`;
+---
+<section class="container empty-listing" aria-labelledby={titleId}>
+    <span class="empty-listing-icon" aria-hidden="true">
+        <NavigationIcon section={section} />
+    </span>
+    <Heading id={titleId}>{message}</Heading>
+</section>
+
+<style>
+    .empty-listing {
+        grid-column: 1 / -1;
+        width: min(100%, 38rem);
+        min-width: 0;
+        margin-inline: auto;
+        align-items: center;
+        gap: 1rem;
+        padding: clamp(1.25rem, 5vw, 2.5rem);
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .empty-listing-icon {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        line-height: 1;
+    }
+
+    .empty-listing-icon :global(svg) {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .empty-listing-icon :global(svg *) {
+        stroke: var(--third-color);
+    }
+
+    h1,
+    h2 {
+        font-size: clamp(1.15rem, 4vw, 1.5rem);
+    }
+</style>

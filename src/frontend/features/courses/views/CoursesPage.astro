@@ -1,0 +1,26 @@
+---
+import type { PageData } from "../../../common/guards/preparePage";
+import EmptyListing from "../../../common/components/EmptyListing.astro";
+import ErrorPage from "../../../errors/ErrorPage.astro";
+import CatalogPagination from "../../../common/components/CatalogPagination.astro";
+import CourseCard from "../components/CourseCard.astro";
+import CourseLayout from "../components/CourseLayout.astro";
+import { getCourseLabels } from "../models/courseLabels";
+import type { getCourses } from "../services/CourseService";
+
+const { lang = "es" } = Astro.params;
+const labels = getCourseLabels(lang);
+type Props = PageData<Awaited<ReturnType<typeof getCourses>>>;
+const { data: result, errorStatus } = Astro.props;
+---
+{!result ? <ErrorPage status={errorStatus} lang={lang} section="learn" paginated={Number(Astro.url.searchParams.get("page")) > 1} /> : (
+    <CourseLayout lang={lang}>
+        <main class="course-list">
+            <h1>{labels.title}</h1>
+            {result.data.length > 0
+                    ? result.data.map(course => <CourseCard course={course} lang={lang} />)
+                    : <EmptyListing section="learn" message={labels.empty} />}
+            <CatalogPagination pagination={result.meta.pagination} lang={lang} label={labels.title} />
+        </main>
+    </CourseLayout>
+)}

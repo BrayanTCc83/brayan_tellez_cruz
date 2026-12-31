@@ -1,0 +1,224 @@
+---
+import LinkedIn from "/assets/icons/LinkedIn.svg?raw";
+import YouTube from "/assets/icons/Youtube.svg?raw";
+import GitHub from "/assets/icons/GitHub.svg?raw";
+import Learn from "/assets/icons/Learn1.svg?raw";
+import Teach from "/assets/icons/Teach.svg?raw";
+import Talk from "/assets/icons/Talk.svg?raw";
+import Idea from "/assets/icons/Idea.svg?raw";
+import Heart from "/assets/icons/Heart.svg?raw";
+import Computer from "/assets/icons/Computer.svg?raw";
+import MX from "/assets/flags/mx.svg?raw";
+import UK from "/assets/flags/uk.svg?raw";
+import CH from "/assets/flags/ch.svg?raw";
+import LanguageController from "../../../common/components/LanguageController.astro";
+import Template from "../../../common/layouts/Template.astro";
+import type { LocalizedProfileViewModel } from "../../../../common/models/ProfileModel";
+import type { ProjectSummaryModel } from "../../../../common/models/ProjectModel";
+import { routeLanguageCode } from "../../../../common/validations/contentSchemas";
+import RichContent from "../../../common/components/RichContent.astro";
+import TechnologyTags from "../../projects/components/TechnologyTags.astro";
+import ProjectGallery from "../../projects/components/react/ProjectGallery";
+import ProfileHobbies from "../components/ProfileHobbies.astro";
+import { getProfileLabels } from "../models/profileLabels";
+import type { ProfileVideo } from "../services/ProfileService";
+
+interface Props {
+    lang: string;
+    profile: LocalizedProfileViewModel;
+    latestProjects: ProjectSummaryModel[] | null;
+    latestVideos: ProfileVideo[] | null;
+}
+
+const { lang, profile, latestProjects, latestVideos } = Astro.props;
+const labels = getProfileLabels(lang);
+const { name, credentials, photo, featuredProject } = profile;
+const title = profile.seo?.title ?? `${name} | ${labels.title}`;
+const description = profile.seo?.description ?? profile.introduction;
+const image = profile.seo?.image?.url ?? photo.url;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const seo = {
+    title,
+    description,
+    keywords: profile.seo?.keywords ?? [],
+    og: { title, description, image, url: canonical, type: "website" },
+    twitter: { title, description, image },
+    canonical: { url: canonical },
+};
+const skillIcons: Record<string, string> = { learn: Learn, teach: Teach, talk: Talk, idea: Idea, empathy: Heart, technology: Computer };
+const flags: Record<string, string> = { es: MX, en: UK, zh: CH };
+const gallery = featuredProject?.images.length ? featuredProject.images : featuredProject?.cover ? [featuredProject.cover] : [];
+const socials = [
+    { url: profile.linkedinUrl, name: "LinkedIn", slug: "linkedin", icon: LinkedIn },
+    { url: profile.youtubeUrl, name: "YouTube", slug: "youtube", icon: YouTube },
+    { url: profile.githubUrl, name: "GitHub", slug: "github", icon: GitHub },
+];
+const education = { title: labels.schoolar, entries: profile.education.map(item => ({ ...item, organization: item.institution })) };
+const experience = { title: labels.experience, entries: profile.experience };
+---
+<Template lang={lang} title={title} includes={["about-me", "carousel", "lang-buttons"]} seo={seo}>
+    <LanguageController lang={lang} />
+    <section class="photo container" itemscope itemtype="https://schema.org/Person">
+        <img src={photo.url} alt={photo.alternativeText ?? name} itemprop="image" width={photo.width ?? undefined} height={photo.height ?? undefined} />
+        <h1 itemprop="name">{name}</h1>
+        <p itemprop="jobTitle">{credentials}</p>
+    </section>
+
+    {profile.skills.length > 0 && (
+        <section class="techs container" aria-labelledby="skills-section-title">
+            <h2 id="skills-section-title">{labels.skills}</h2>
+            <ul class="skills-container" aria-label={labels.wai.skills}>
+                {profile.skills.map(skill => (
+                    <li class:list={["skill", { stroke: skill.key === "empathy" }]} title={skill.description ?? undefined}>
+                        {skill.icon
+                            ? <img src={skill.icon.url} alt="" width="32" height="32" loading="lazy" />
+                            : skillIcons[skill.key] && <Fragment set:html={skillIcons[skill.key]} />}
+                        <span>{skill.title}</span>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    )}
+
+    {featuredProject && (
+        <section class="main_project container" aria-labelledby="main-project-title">
+            <h2 id="main-project-title">{labels.mainProject} · {featuredProject.title}</h2>
+            {featuredProject.subtitle && <h3>{featuredProject.subtitle}</h3>}
+            <p>{featuredProject.description}</p>
+            {featuredProject.technologies.length > 0 && <div class="tags" aria-label={labels.wai.techs}>
+                <TechnologyTags technologies={featuredProject.technologies} />
+            </div>}
+            {gallery.length > 1 ? (
+                <ProjectGallery
+                    images={gallery}
+                    title={featuredProject.title}
+                    label={labels.wai.carousel}
+                    previous={labels.previous}
+                    next={labels.next}
+                    client:load
+                />
+            ) : gallery[0] && (
+                <img class="profile-project-cover" src={gallery[0].url} alt={gallery[0].alternativeText ?? featuredProject.title} loading="lazy" />
+            )}
+            <div class="tags" aria-label={labels.wai.project_urls}>
+                <a class="cv" href={`/${lang}/projects/${featuredProject.slug}`}>{labels.projectDetails}</a>
+                {featuredProject.projectUrl && <a class="cv" href={featuredProject.projectUrl}>{labels.web}</a>}
+                {featuredProject.repositoryUrl && <a href={featuredProject.repositoryUrl} class="tag button-lang github">
+                    <Fragment set:html={GitHub} /><span>{labels.repository}</span>
+                </a>}
+            </div>
+        </section>
+    )}
+
+    <section class="about container" aria-labelledby="about-section-title">
+        <h2 id="about-section-title">{labels.about}</h2>
+        <p>{profile.introduction}</p>
+        <RichContent content={profile.content} />
+    </section>
+
+    {(latestVideos === null || latestVideos.length > 0 || profile.youtubeUrl) && (
+        <section class="videos container" aria-labelledby="videos-section-title">
+            <h2 id="videos-section-title">{labels.videos}</h2>
+            {latestVideos === null ? <p>{labels.videosUnavailable}</p> : latestVideos.length > 0 && (
+                <ul class="video-container">
+                    {latestVideos.map(video => (
+                        <li class="video">
+                            <a href={`https://www.youtube.com/watch?v=${video.id}`} data-title={video.title} aria-label={video.title}>
+                                <img src={video.thumbnail.url} alt="" width={video.thumbnail.width} height={video.thumbnail.height} loading="lazy" />
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {profile.youtubeUrl && <div class="tags">
+                <a class="tag button-lang youtube" href={profile.youtubeUrl}>
+                    <Fragment set:html={YouTube} /><span>{labels.moreVideos}</span>
+                </a>
+            </div>}
+        </section>
+    )}
+
+    {profile.spokenLanguages.length > 0 && (
+        <section class="languages container" aria-labelledby="languages-section-title">
+            <h2 id="languages-section-title">{labels.langs}</h2>
+            <ul class="tags" aria-label={labels.wai.kwnown_langs}>
+                {profile.spokenLanguages.map(({ language, proficiency }) => {
+                    const flag = flags[routeLanguageCode(language.code)];
+                    return <li class="tag button-lang-rl">
+                        {flag && <Fragment set:html={flag} />}
+                        <span><b>{language.nativeName}</b> · {proficiency}</span>
+                    </li>;
+                })}
+            </ul>
+        </section>
+    )}
+
+    <ProfileHobbies hobbies={profile.hobbies} lang={lang} />
+
+    {(latestProjects === null || latestProjects.length > 0) && (
+        <section class="projects container" aria-labelledby="projects-section-title">
+            <h2 id="projects-section-title">{labels.projects}</h2>
+            {latestProjects === null ? <p>{labels.projectsUnavailable}</p> : <div>
+                {latestProjects.map(project => (
+                    <a href={`/${lang}/projects/${project.slug}`} class="project_tag" data-description={project.description}>
+                        <h3>{project.title}</h3>
+                        {project.cover && <img src={project.cover.url} alt={project.cover.alternativeText ?? ""} loading="lazy" />}
+                        <p>{project.subtitle ?? project.description}</p>
+                        <div class="tags"><TechnologyTags technologies={project.technologies.slice(0, 2)} /></div>
+                    </a>
+                ))}
+            </div>}
+        </section>
+    )}
+
+    {education.entries.length && (
+        <section class="education container" aria-label={labels.schoolar}>
+            <Fragment>
+                <h2>{education.title}</h2>
+                <ul class="experience">
+                    {education.entries.map(entry => (
+                        <li>
+                            {entry.logo && <img src={entry.logo.url} alt="" width="60" loading="lazy" />}
+                            <div>
+                                <p><strong>{entry.organization}</strong></p>
+                                <p>{entry.title}</p>
+                                {entry.description && <p>{entry.description}</p>}
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </Fragment>
+        </section>
+    )}
+
+    {experience.entries.length && (
+        <section class="experience container" aria-label={labels.schoolar}>
+            <Fragment>
+                <h2>{experience.title}</h2>
+                <ul class="experience">
+                    {experience.entries.map(entry => (
+                        <li>
+                            {entry.logo && <img src={entry.logo.url} alt="" width="60" loading="lazy" />}
+                            <div>
+                                <p><strong>{entry.organization}</strong></p>
+                                <p>{entry.title}</p>
+                                {entry.description && <p>{entry.description}</p>}
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </Fragment>
+        </section>
+    )}
+
+    <footer class="data">
+        <p>&copy; {new Date().getFullYear()} {name}</p>
+        {socials.some(social => social.url) && <div class="tags" aria-label={labels.social}>
+            {socials.map(social => social.url && (
+                <a itemprop="sameAs" class={`tag button-lang ${social.slug}`} href={social.url}>
+                    <Fragment set:html={social.icon} /><span>{social.name}</span>
+                </a>
+            ))}
+        </div>}
+    </footer>
+</Template>

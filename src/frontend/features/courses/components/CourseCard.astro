@@ -1,0 +1,19 @@
+---
+import type { CourseSummaryModel } from "../../../../common/models/CourseModel";
+import { getCourseLabels } from "../models/courseLabels";
+
+interface Props {
+    course: CourseSummaryModel;
+    lang: string;
+}
+
+const { course, lang } = Astro.props;
+const labels = getCourseLabels(lang);
+---
+<article class="container course-card">
+    {course.cover && <img src={course.cover.url} alt={course.cover.alternativeText ?? ""} width={course.cover.width ?? undefined} height={course.cover.height ?? undefined} loading="lazy" />}
+    <h2>{course.title}</h2>
+    <p>{course.description}</p>
+    <p>{course.level && `${labels[course.level]} · `}{labels.free}</p>
+    <a class="course-link" href={`/${lang}/learn/${course.slug}`}>{labels.details}</a>
+</article>

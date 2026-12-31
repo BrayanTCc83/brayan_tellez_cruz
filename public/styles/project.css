@@ -182,7 +182,7 @@ h1 > svg {
         & > img {
             padding: 10px;
             border-radius: 25px;
-            background-color: black;
+            background-color: var(--second-color);
             object-fit: contain;
         }
 

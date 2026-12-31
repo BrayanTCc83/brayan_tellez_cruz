@@ -1,0 +1,20 @@
+---
+import type { BookModel } from "../../../../common/models/BookModel";
+import BookCover from "./BookCover.astro";
+
+interface Props {
+    book: BookModel;
+    lang: string;
+}
+
+const { book, lang } = Astro.props;
+---
+<article class="container catalog-card">
+    <BookCover book={book} />
+    <div>
+        <h2>{book.title}</h2>
+        {book.authors.length > 0 && <p>{book.authors.map(author => author.name).join(", ")}</p>}
+        {book.genres.length > 0 && <p>{book.genres.map(genre => genre.title).join(", ")}</p>}
+    </div>
+    <a href={`/${lang}/books/${book.slug}`} aria-label={book.title}></a>
+</article>

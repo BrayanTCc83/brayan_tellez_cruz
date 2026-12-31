@@ -1,0 +1,98 @@
+---
+import User from "/assets/icons/User.svg?raw";
+import NavigationIcon from "./NavigationIcon.astro";
+import { getCatalogLabels } from "../models/catalogLabels";
+
+import { CHINESE, ENGLISH, SPANISH } from "../../../common/models/LanguageModel";
+
+const { lang } = {
+    lang: SPANISH,
+    ...Astro.props
+};
+const options = {
+    [SPANISH]: {
+        about: 'Sobre mí',
+        projects: 'Proyectos',
+        blogs: 'Publicaciones',
+        learn: 'Aprende conmigo'
+    },
+    [ENGLISH]: {
+        about: 'About me',
+        projects: 'Projects',
+        blogs: 'Blogs',
+        learn: 'Learn with me'
+    },
+    [CHINESE]: {
+        about: "关于我",
+        projects: "项目",
+        blogs: "文章发布",
+        learn: "跟我一起学习"
+    }
+};
+const language = lang === ENGLISH ? ENGLISH : lang === CHINESE ? CHINESE : SPANISH;
+const elems = options[language];
+const reviews = getCatalogLabels(language).reviews;
+const reviewsPath = `/${language}/reviews`;
+const inReviews = Astro.url.pathname === reviewsPath || Astro.url.pathname.startsWith(`${reviewsPath}/`);
+---
+<nav class="header-navigation" role="navigation" aria-label="Menú principal" aria-labelledby="main-navigation-label">
+  <h2 id="main-navigation-label" class="visually-hidden">Menú principal</h2>
+  <ul id="items">
+    <li>
+      <a href={`/${lang ? lang : SPANISH}/`} aria-label="Link About">
+        <Fragment set:html={User}/>
+        <span>{elems.about}</span>
+      </a>
+    </li>
+    <li>
+      <a href={`/${lang ? lang : SPANISH}/projects`} aria-label="Link Projects">
+        <NavigationIcon section="projects" />
+        <span>{elems.projects}</span>
+      </a>
+    </li>
+    <li>
+      <a href={`/${lang ? lang : SPANISH}/articles`} aria-label="Link Blogs">
+        <NavigationIcon section="articles" />
+        <span>{elems.blogs}</span>
+      </a>
+    </li>
+    <li>
+      <a href={reviewsPath} aria-label={reviews} aria-current={inReviews ? "page" : undefined} class:list={{ current: inReviews }}>
+        <NavigationIcon section="reviews" />
+        <span>{reviews}</span>
+      </a>
+    </li>
+    <li>
+      <a href={`/${lang ? lang : SPANISH}/learn`} aria-label="Link Learn">
+        <NavigationIcon section="learn" />
+        <span>{elems.learn}</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+<script is:inline>
+    const currentUrl = location.pathname;
+    const anchors = Array.from(document.getElementById("items").children).map( li => li.children[0] );
+    (
+        currentUrl === '/' ? anchors[0]
+        : anchors.find(a => a.href.includes(currentUrl))
+    )?.classList.add('current');
+</script>
+<style>
+    .header-navigation > ul > li {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .header-navigation > ul > li > a {
+        width: 100%;
+        padding-inline: clamp(2px, 1vw, 10px);
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .header-navigation > ul > li > a:focus-visible {
+        outline: 2px solid var(--third-color);
+        outline-offset: -2px;
+    }
+</style>

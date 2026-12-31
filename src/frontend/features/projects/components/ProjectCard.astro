@@ -1,0 +1,57 @@
+---
+import { routeLanguageCode } from "../../../../common/validations/contentSchemas";
+import type { ProjectSummaryModel } from "../../../../common/models/ProjectModel";
+import type { MediaModel } from "../../../../common/models/MediaModel";
+import { getProjectLabels } from "../models/projectLabels";
+import TechnologyTags from "./TechnologyTags.astro";
+
+interface Props {
+    project: ProjectSummaryModel & { images: MediaModel[] };
+}
+
+const { project } = Astro.props;
+const { title, slug, cover, description, technologies, realizationDate, language } = project;
+const lang = routeLanguageCode(language.code);
+const translation = getProjectLabels(lang).projects;
+const images = project.images.length ? project.images.slice(-3) : cover ? [cover] : [];
+---
+<article class="project-card container">
+    <div class:list={["images-container", { "single-image": images.length === 1 }]}>
+        {images.map((image, index) => (
+            <img src={image.url} alt={image.alternativeText ?? (index === 0 ? title : "")} width="400" loading="lazy" />
+        ))}
+    </div>
+    <main>
+        <h2>{title}</h2>
+        {realizationDate && <span>{translation.date}: <time datetime={realizationDate}>{realizationDate}</time></span>}
+        <p><b>{translation.description}:</b><br />{description}</p>
+        <a href={`/${lang}/projects/${slug}`}>{translation.details}</a>
+    </main>
+    <footer>
+        <TechnologyTags technologies={technologies} />
+    </footer>
+</article>
+
+<style>
+    .images-container.single-image > img {
+        position: static;
+        animation: none;
+        rotate: none;
+        opacity: 1;
+        width: 100%;
+        object-fit: cover;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .images-container > img:first-child {
+            position: static;
+            animation: none;
+            rotate: none;
+            opacity: 1;
+        }
+
+        .images-container > img:not(:first-child) {
+            display: none;
+        }
+    }
+</style>

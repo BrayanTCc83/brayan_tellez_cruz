@@ -1,0 +1,41 @@
+---
+import type { PageData } from "../../../common/guards/preparePage";
+import ErrorPage from "../../../errors/ErrorPage.astro";
+import RichContent from "../../../common/components/RichContent.astro";
+import CourseFlow from "../components/CourseFlow.astro";
+import CourseLayout from "../components/CourseLayout.astro";
+import CourseSyllabus from "../components/CourseSyllabus.astro";
+import { getCourseLabels } from "../models/courseLabels";
+import type { getCourse } from "../services/CourseService";
+
+const { lang = "es" } = Astro.params;
+const labels = getCourseLabels(lang);
+type Props = PageData<Awaited<ReturnType<typeof getCourse>>>;
+const { data: course, errorStatus } = Astro.props;
+---
+{!course ? <ErrorPage status={errorStatus} lang={lang} section="learn" /> : (
+    <CourseLayout lang={lang} title={course?.title} description={course?.description} image={course.cover?.url} editorialSeo={course?.seo}>
+        <div class="course-shell with-syllabus">
+            <main class="course-body">
+                <h1 id="course-overview" tabindex="-1">{course.title}</h1>
+                <p>{course.description}</p>
+                <p>{course.level && `${labels[course.level]} · `}{labels.free}</p>
+                <a class="course-syllabus-jump" href="#syllabus">{labels.syllabus}</a>
+                {course.cover && <img class="course-cover" src={course.cover.url} alt={course.cover.alternativeText ?? ""} width={course.cover.width ?? undefined} height={course.cover.height ?? undefined} />}
+                <RichContent content={course.content} editorialFigures />
+                {course.objectives.length > 0 && <section>
+                    <h2>{labels.objectives}</h2>
+                    <ul>{course.objectives.map(objective => <li>{objective}</li>)}</ul>
+                </section>}
+                {course.requirements.length > 0 && <section>
+                    <h2>{labels.requirements}</h2>
+                    <ul>{course.requirements.map(requirement => <li>{requirement}</li>)}</ul>
+                </section>}
+                {course.repositoryUrl && <a class="course-link" href={course.repositoryUrl}>{labels.repository}</a>}
+                {course.youtubeUrl && <a class="course-link" href={course.youtubeUrl}>{labels.playlist}</a>}
+                <CourseFlow course={course} lang={lang} />
+            </main>
+            <CourseSyllabus index={course.index} lang={lang} slug={course.slug} />
+        </div>
+    </CourseLayout>
+)}
