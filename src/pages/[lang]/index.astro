@@ -9,6 +9,6 @@ if (!lang) {
     return new Response(null, { status: 404 });
 }
 
-const result = await preparePage(Astro.response, () => getProfile(Astro.url, lang));
+const result = await preparePage(Astro.response, () => getProfile(lang));
 ---
 <ProfilePage lang={lang} {...result} />

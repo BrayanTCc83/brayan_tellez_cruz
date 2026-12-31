@@ -3,6 +3,6 @@ import { preparePage } from "../../../frontend/common/guards/preparePage";
 import { getReviews } from "../../../frontend/features/reviews/services/ReviewService";
 import ReviewsPage from "../../../frontend/features/reviews/views/ReviewsPage.astro";
 
-const result = await preparePage(Astro.response, () => getReviews(Astro.url, Astro.params.lang));
+const result = await preparePage(Astro.response, () => getReviews(Astro.url.searchParams, Astro.params.lang));
 ---
 <ReviewsPage {...result} />
