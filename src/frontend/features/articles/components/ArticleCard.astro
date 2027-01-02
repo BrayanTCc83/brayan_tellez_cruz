@@ -14,7 +14,7 @@ const { article, lang, time } = Astro.props;
 const flag = lang === "es" ? MX : lang === "en" ? UK : CH;
 ---
 <article class="container">
-    {article.cover && <img src={article.cover.url} alt={article.cover.alternativeText ?? ""} width="200" height="200" loading="lazy" />}
+    {article.cover && <img src={article.cover.url} alt={article.cover.alternativeText ?? ""} loading="lazy" />}
     <div>
         <h2>{article.title}</h2>
         <p>{article.description}</p>

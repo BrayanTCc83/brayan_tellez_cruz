@@ -188,7 +188,6 @@ button.tag, a.tag {
     border-radius: 15px;
     overflow: hidden;
     align-items: center;
-    justify-content: space-between;
 
     & > svg {
         width: 40px;
