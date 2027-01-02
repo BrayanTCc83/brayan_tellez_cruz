@@ -1,0 +1,30 @@
+# Brayan Téllez Cruz
+
+> Sitio personal de Brayan Téllez Cruz con su perfil profesional, portafolio de proyectos de software, publicaciones, reseñas de libros, catálogo bibliográfico y cursos gratuitos en Aprende conmigo.
+
+Las rutas comienzan con el código de idioma `/es` para español, `/en` para inglés o `/zh` para chino. La disponibilidad de cada publicación depende de sus traducciones publicadas. Abre el listado del idioma solicitado y sigue sus enlaces para encontrar las fichas disponibles. Los listados admiten paginación mediante `page` y `pageSize`.
+
+En Aprende conmigo, la página de cada curso reúne la introducción y el temario. El diagrama enlaza los módulos y las lecciones, y cada lección publicada tiene su propia página. Las reseñas enlazan a la ficha del libro e indican si contienen spoilers.
+
+## Contenido en español
+
+- [Sobre mí, trayectoria profesional, habilidades e intereses](https://www.brayantellez.com/es)
+- [Portafolio de proyectos, tecnologías y galerías](https://www.brayantellez.com/es/projects)
+- [Publicaciones y artículos del blog](https://www.brayantellez.com/es/articles)
+- [Reseñas de libros](https://www.brayantellez.com/es/reviews)
+- [Catálogo de libros, autores y datos bibliográficos](https://www.brayantellez.com/es/books)
+- [Aprende conmigo, catálogo de cursos gratuitos](https://www.brayantellez.com/es/learn)
+
+## Otros idiomas
+
+- [Perfil y navegación en inglés](https://www.brayantellez.com/en)
+- [Perfil y navegación en chino](https://www.brayantellez.com/zh)
+
+## Optional
+
+La API del sitio devuelve JSON. Cada índice enumera las rutas de listados y fichas para su idioma.
+
+- [Índice de la API en español](https://www.brayantellez.com/api/es/routes)
+- [Índice de la API en inglés](https://www.brayantellez.com/api/en/routes)
+- [Índice de la API en chino](https://www.brayantellez.com/api/zh/routes)
+- [Mapa del sitio](https://www.brayantellez.com/sitemap-index.xml)
