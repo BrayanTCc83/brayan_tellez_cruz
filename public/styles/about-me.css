@@ -171,11 +171,11 @@ h2 {
 }
 
 .education {
-    grid-area: e;
+    grid-area: x;
 }
 
 .experience {
-    grid-area: x;
+    grid-area: e;
 }
 
 .experience > .experience img {
@@ -394,5 +394,29 @@ ul.video-container {
     .project_tag {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas: "n" "i" "d" "t";
+    }
+
+    .photo {
+        display: grid;
+        grid-template-columns: 1fr 150px;
+        grid-template-rows: 1fr 1fr;
+        grid-template-areas:
+            "p n"
+            "p t";
+
+        & > img {
+            border-radius: 10px;
+            grid-area: p;
+        }
+
+        & > h1 {
+            align-self: flex-end;
+            grid-area: n;
+        }
+
+        & > p {
+            grid-area: t;
+            align-self: flex-start;
+        }
     }
 }

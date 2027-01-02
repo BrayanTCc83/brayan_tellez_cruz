@@ -57,26 +57,23 @@ const education = { title: labels.schoolar, entries: profile.education.map(item 
 const experience = { title: labels.experience, entries: profile.experience };
 ---
 <Template lang={lang} title={title} includes={["about-me", "carousel", "lang-buttons"]} seo={seo}>
-    <LanguageController lang={lang} />
-    <section class="photo container" itemscope itemtype="https://schema.org/Person">
-        <img src={photo.url} alt={photo.alternativeText ?? name} itemprop="image" width={photo.width ?? undefined} height={photo.height ?? undefined} />
-        <h1 itemprop="name">{name}</h1>
-        <p itemprop="jobTitle">{credentials}</p>
-    </section>
-
-    {profile.skills.length > 0 && (
-        <section class="techs container" aria-labelledby="skills-section-title">
-            <h2 id="skills-section-title">{labels.skills}</h2>
-            <ul class="skills-container" aria-label={labels.wai.skills}>
-                {profile.skills.map(skill => (
-                    <li class:list={["skill", { stroke: skill.key === "empathy" }]} title={skill.description ?? undefined}>
-                        {skill.icon
-                            ? <img src={skill.icon.url} alt="" width="32" height="32" loading="lazy" />
-                            : skillIcons[skill.key] && <Fragment set:html={skillIcons[skill.key]} />}
-                        <span>{skill.title}</span>
-                    </li>
-                ))}
-            </ul>
+    {experience.entries.length && (
+        <section class="experience container" aria-label={labels.schoolar}>
+            <Fragment>
+                <h2>{experience.title}</h2>
+                <ul class="experience">
+                    {experience.entries.map(entry => (
+                        <li>
+                            {entry.logo && <img src={entry.logo.url} alt="" width="60" loading="lazy" />}
+                            <div>
+                                <p><strong>{entry.organization}</strong></p>
+                                <p>{entry.title}</p>
+                                {entry.description && <p>{entry.description}</p>}
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </Fragment>
         </section>
     )}
 
@@ -107,6 +104,64 @@ const experience = { title: labels.experience, entries: profile.experience };
                     <Fragment set:html={GitHub} /><span>{labels.repository}</span>
                 </a>}
             </div>
+        </section>
+    )}
+
+    {education.entries.length && (
+        <section class="education container" aria-label={labels.schoolar}>
+            <Fragment>
+                <h2>{education.title}</h2>
+                <ul class="experience">
+                    {education.entries.map(entry => (
+                        <li>
+                            {entry.logo && <img src={entry.logo.url} alt="" width="60" loading="lazy" />}
+                            <div>
+                                <p><strong>{entry.organization}</strong></p>
+                                <p>{entry.title}</p>
+                                {entry.description && <p>{entry.description}</p>}
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </Fragment>
+        </section>
+    )}
+
+    {(latestProjects === null || latestProjects.length > 0) && (
+        <section class="projects container" aria-labelledby="projects-section-title">
+            <h2 id="projects-section-title">{labels.projects}</h2>
+            {latestProjects === null ? <p>{labels.projectsUnavailable}</p> : <div>
+                {latestProjects.map(project => (
+                    <a href={`/${lang}/projects/${project.slug}`} class="project_tag" data-description={project.description}>
+                        <h3>{project.title}</h3>
+                        {project.cover && <img src={project.cover.url} alt={project.cover.alternativeText ?? ""} loading="lazy" />}
+                        <p>{project.subtitle ?? project.description}</p>
+                        <div class="tags"><TechnologyTags technologies={project.technologies.slice(0, 2)} /></div>
+                    </a>
+                ))}
+            </div>}
+        </section>
+    )}
+
+    <section class="photo container" itemscope itemtype="https://schema.org/Person">
+        <img src={photo.url} alt={photo.alternativeText ?? name} itemprop="image" width={photo.width ?? undefined} height={photo.height ?? undefined} />
+        <h1 itemprop="name">{name}</h1>
+        <p itemprop="jobTitle">{credentials}</p>
+    </section>
+
+    {profile.skills.length > 0 && (
+        <section class="techs container" aria-labelledby="skills-section-title">
+            <h2 id="skills-section-title">{labels.skills}</h2>
+            <ul class="skills-container" aria-label={labels.wai.skills}>
+                {profile.skills.map(skill => (
+                    <li class:list={["skill", { stroke: skill.key === "empathy" }]} title={skill.description ?? undefined}>
+                        {skill.icon
+                            ? <img src={skill.icon.url} alt="" width="32" height="32" loading="lazy" />
+                            : skillIcons[skill.key] && <Fragment set:html={skillIcons[skill.key]} />}
+                        <span>{skill.title}</span>
+                    </li>
+                ))}
+            </ul>
         </section>
     )}
 
@@ -155,62 +210,6 @@ const experience = { title: labels.experience, entries: profile.experience };
 
     <ProfileHobbies hobbies={profile.hobbies} lang={lang} />
 
-    {(latestProjects === null || latestProjects.length > 0) && (
-        <section class="projects container" aria-labelledby="projects-section-title">
-            <h2 id="projects-section-title">{labels.projects}</h2>
-            {latestProjects === null ? <p>{labels.projectsUnavailable}</p> : <div>
-                {latestProjects.map(project => (
-                    <a href={`/${lang}/projects/${project.slug}`} class="project_tag" data-description={project.description}>
-                        <h3>{project.title}</h3>
-                        {project.cover && <img src={project.cover.url} alt={project.cover.alternativeText ?? ""} loading="lazy" />}
-                        <p>{project.subtitle ?? project.description}</p>
-                        <div class="tags"><TechnologyTags technologies={project.technologies.slice(0, 2)} /></div>
-                    </a>
-                ))}
-            </div>}
-        </section>
-    )}
-
-    {education.entries.length && (
-        <section class="education container" aria-label={labels.schoolar}>
-            <Fragment>
-                <h2>{education.title}</h2>
-                <ul class="experience">
-                    {education.entries.map(entry => (
-                        <li>
-                            {entry.logo && <img src={entry.logo.url} alt="" width="60" loading="lazy" />}
-                            <div>
-                                <p><strong>{entry.organization}</strong></p>
-                                <p>{entry.title}</p>
-                                {entry.description && <p>{entry.description}</p>}
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            </Fragment>
-        </section>
-    )}
-
-    {experience.entries.length && (
-        <section class="experience container" aria-label={labels.schoolar}>
-            <Fragment>
-                <h2>{experience.title}</h2>
-                <ul class="experience">
-                    {experience.entries.map(entry => (
-                        <li>
-                            {entry.logo && <img src={entry.logo.url} alt="" width="60" loading="lazy" />}
-                            <div>
-                                <p><strong>{entry.organization}</strong></p>
-                                <p>{entry.title}</p>
-                                {entry.description && <p>{entry.description}</p>}
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            </Fragment>
-        </section>
-    )}
-
     <footer class="data">
         <p>&copy; {new Date().getFullYear()} {name}</p>
         {socials.some(social => social.url) && <div class="tags" aria-label={labels.social}>
@@ -221,4 +220,5 @@ const experience = { title: labels.experience, entries: profile.experience };
             ))}
         </div>}
     </footer>
+    <LanguageController lang={lang} />
 </Template>
